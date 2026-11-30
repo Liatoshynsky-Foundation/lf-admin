@@ -24,7 +24,7 @@ describe('ContactInformationBlock', () => {
     expect(screen.getByLabelText('Адреса організації (українською)')).toHaveValue(CONTACT_INFORMATION.address.uk);
     expect(screen.getByLabelText('Адреса організації (англійською)')).toHaveValue(CONTACT_INFORMATION.address.en);
     expect(screen.getByLabelText('Основний номер телефону')).toHaveValue(CONTACT_INFORMATION.phone);
-    expect(screen.getByPlaceholderText('Наприклад: +442079460123')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Наприклад: +380671234567')).toBeInTheDocument();
     expect(screen.getByLabelText('Основна електронна адреса')).toHaveValue(CONTACT_INFORMATION.email);
     expect(screen.getAllByText(/\/150$/)).toHaveLength(4);
   });
