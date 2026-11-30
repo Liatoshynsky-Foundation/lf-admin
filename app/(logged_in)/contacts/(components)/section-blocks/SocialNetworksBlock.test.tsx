@@ -128,6 +128,24 @@ describe('SocialNetworksBlock', () => {
     expect(screen.queryByTestId('icon-picker')).not.toBeInTheDocument();
   });
 
+  it('keeps LinkedIn and TikTok icons visible but excludes them from the picker', () => {
+    const legacyNetworks = [
+      { id: 20, platform: 'linkedin' as const, link: 'https://linkedin.com/foundation' },
+      { id: 21, platform: 'tiktok' as const, link: 'https://tiktok.com/@foundation' }
+    ];
+    render(<SocialNetworksBlock items={legacyNetworks} onChange={jest.fn()} />);
+
+    expect(screen.getAllByTestId('selected-network-icon')).toHaveLength(2);
+    fireEvent.click(screen.getAllByRole('button', { name: SOCIAL_NETWORK_ICON_LABEL })[0]);
+
+    expect(screen.getByRole('button', { name: `${SOCIAL_NETWORK_SELECT_PREFIX}facebook` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `${SOCIAL_NETWORK_SELECT_PREFIX}instagram` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `${SOCIAL_NETWORK_SELECT_PREFIX}youtube` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `${SOCIAL_NETWORK_SELECT_PREFIX}anotherMedia` })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: `${SOCIAL_NETWORK_SELECT_PREFIX}linkedin` })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: `${SOCIAL_NETWORK_SELECT_PREFIX}tiktok` })).not.toBeInTheDocument();
+  });
+
   it('supports a new network without a selected platform', () => {
     render(<SocialNetworksBlock items={[...SOCIAL_NETWORKS, NEW_SOCIAL_NETWORK]} onChange={jest.fn()} />);
 

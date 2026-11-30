@@ -41,6 +41,20 @@ describe('ContactsMutation', () => {
       expect(updateContacts).toHaveBeenCalledWith(validInput);
     });
 
+    it('accepts and persists existing LinkedIn and TikTok entries', async () => {
+      updateContacts.mockResolvedValue(updatedContacts);
+      const input: UpdateContactsInput = {
+        ...validInput,
+        socialNetworks: [
+          { icon: 'linkedin', link: 'https://linkedin.com/foundation' },
+          { icon: 'tiktok', link: 'https://tiktok.com/@foundation' }
+        ]
+      };
+
+      await expect(ContactsMutation.updateContacts({}, { input }, authorizedContext)).resolves.toEqual(updatedContacts);
+      expect(updateContacts).toHaveBeenCalledWith(input);
+    });
+
     it('returns a not-found GraphQLError when the repository returns null', async () => {
       updateContacts.mockResolvedValue(null);
 
