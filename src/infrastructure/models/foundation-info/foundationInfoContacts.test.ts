@@ -1,3 +1,6 @@
+/**
+ * @jest-environment node
+ */
 jest.unmock('mongoose');
 
 import { BrandingInfo } from './foundationInfoBranding';
