@@ -34,5 +34,5 @@ export const zContactsSchema = z.object({
           .max(150, contactsValidationErrors.LINK_TOO_LONG)
       })
     )
-    .max(12, contactsValidationErrors.LINK_TOO_LONG)
+    .max(12, contactsValidationErrors.SOCIAL_NETWORKS_LIMIT_REACHED)
 });
