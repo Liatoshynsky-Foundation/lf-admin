@@ -6,8 +6,7 @@ import { ContactInformationBlock } from './ContactInformationBlock';
 
 const UPDATED_CONTACT_NAME = 'Оновлена назва';
 const UPDATED_CONTACT_LOCATION = 'Львів';
-const UPDATED_PHONE_INPUT = '067 123 4567';
-const UPDATED_PHONE = '+38 067 123 4567';
+const UPDATED_PHONE_INPUT = '+44 20 7946 0123';
 const UPDATED_EMAIL = 'new@example.com';
 
 const StatefulContactInformationBlock = () => {
@@ -25,7 +24,7 @@ describe('ContactInformationBlock', () => {
     expect(screen.getByLabelText('Адреса організації (українською)')).toHaveValue(CONTACT_INFORMATION.address.uk);
     expect(screen.getByLabelText('Адреса організації (англійською)')).toHaveValue(CONTACT_INFORMATION.address.en);
     expect(screen.getByLabelText('Основний номер телефону')).toHaveValue(CONTACT_INFORMATION.phone);
-    expect(screen.getByPlaceholderText('+38 ___ ___ ____')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Наприклад: +442079460123')).toBeInTheDocument();
     expect(screen.getByLabelText('Основна електронна адреса')).toHaveValue(CONTACT_INFORMATION.email);
     expect(screen.getAllByText(/\/150$/)).toHaveLength(4);
   });
@@ -60,7 +59,7 @@ describe('ContactInformationBlock', () => {
     expect(onChange.mock.calls).toEqual([
       [{ ...CONTACT_INFORMATION, foundationName: { ...CONTACT_INFORMATION.foundationName, uk: UPDATED_CONTACT_NAME } }],
       [{ ...CONTACT_INFORMATION, address: { ...CONTACT_INFORMATION.address, uk: UPDATED_CONTACT_LOCATION } }],
-      [{ ...CONTACT_INFORMATION, phone: UPDATED_PHONE }],
+      [{ ...CONTACT_INFORMATION, phone: UPDATED_PHONE_INPUT }],
       [{ ...CONTACT_INFORMATION, email: UPDATED_EMAIL }]
     ]);
 
@@ -94,5 +93,16 @@ describe('ContactInformationBlock', () => {
 
     fireEvent.change(input, { target: { value: '' } });
     expect(screen.getByText('0/150')).toBeInTheDocument();
+  });
+
+  it('allows entering an international phone number without forcing a country prefix', () => {
+    const onChange = jest.fn();
+    render(<ContactInformationBlock data={CONTACT_INFORMATION} onChange={onChange} />);
+
+    fireEvent.change(screen.getByLabelText('Основний номер телефону'), {
+      target: { value: '+442079460123' }
+    });
+
+    expect(onChange).toHaveBeenCalledWith({ ...CONTACT_INFORMATION, phone: '+442079460123' });
   });
 });

@@ -6,7 +6,6 @@ import { ContentSectionHeader } from '../../../../shared/components/content-sect
 import { styles } from './ContactInformationBlock.styles';
 import type { ContactInformation, ContactsLocale } from '~/constants/contacts';
 import { CustomTextField } from '~/ds-components/text-field/TextField';
-import { PHONE_MASK, usePhoneInput } from '~/shared/hooks/use-phone-input/usePhoneInput';
 
 type ContactInformationField = keyof ContactInformation;
 const MAX_LOCALIZED_FIELD_LENGTH = 150;
@@ -26,8 +25,6 @@ export const ContactInformationBlock = ({
   onFieldChange,
   onFieldBlur
 }: ContactInformationBlockProps) => {
-  const { formatPhoneNumber } = usePhoneInput();
-
   const updateLocalizedString = (field: 'foundationName' | 'address', locale: ContactsLocale, value: string) => {
     onChange({
       ...data,
@@ -100,10 +97,11 @@ export const ContactInformationBlock = ({
         })}
         <Box sx={styles.phoneField}>
           <CustomTextField
+            type="tel"
             label="Основний номер телефону"
-            value={formatPhoneNumber(data.phone)}
-            placeholder={PHONE_MASK}
-            onChange={(event) => updateField('phone', formatPhoneNumber(event.target.value))}
+            value={data.phone}
+            placeholder="Наприклад: +380671234567"
+            onChange={(event) => updateField('phone', event.target.value)}
             error={Boolean(errors?.phone)}
             helperText={errors?.phone}
             onBlur={() => onFieldBlur?.('phone')}

@@ -101,7 +101,7 @@ export const contactsErrors = {
 export const contactsValidationErrors = {
   LOCALIZED_FIELD_TOO_LONG: 'Поле має містити не більше 150 символів',
   EMAIL_INVALID: 'Некоректна електронна адреса',
-  PHONE_INVALID: 'Введіть повний український номер у форматі +380671234567',
+  PHONE_INVALID: 'Введіть номер у міжнародному форматі E.164, наприклад +380671234567',
   PLATFORM_INVALID: 'Оберіть зображення соціальної мережі',
   LINK_REQUIRED: 'Введіть посилання',
   LINK_TOO_LONG: 'Посилання не може перевищувати 150 символів',

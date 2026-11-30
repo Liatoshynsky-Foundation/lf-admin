@@ -117,14 +117,34 @@ describe('ContactsMutation', () => {
 
     it('checks the phone schema rule inside the mutation', async () => {
       await expectValidationError(
-        { ...validInput, contactInformation: { ...validInput.contactInformation, phone: '+38044123' } },
+        { ...validInput, contactInformation: { ...validInput.contactInformation, phone: '380441234567' } },
         contactsValidationErrors.PHONE_INVALID
       );
     });
 
-    it('rejects a phone number containing only one digit', async () => {
+    it('accepts and normalizes an international E.164 phone number', async () => {
+      updateContacts.mockResolvedValue(updatedContacts);
+      const input = {
+        ...validInput,
+        contactInformation: {
+          ...validInput.contactInformation,
+          phone: '+44 (20) 7946-0123'
+        }
+      };
+
+      await expect(ContactsMutation.updateContacts({}, { input }, authorizedContext)).resolves.toEqual(updatedContacts);
+      expect(updateContacts).toHaveBeenCalledWith({
+        ...validInput,
+        contactInformation: {
+          ...validInput.contactInformation,
+          phone: '+442079460123'
+        }
+      });
+    });
+
+    it('rejects a phone number containing non-E.164 characters', async () => {
       await expectValidationError(
-        { ...validInput, contactInformation: { ...validInput.contactInformation, phone: '+381' } },
+        { ...validInput, contactInformation: { ...validInput.contactInformation, phone: '+44ABC2079460123' } },
         contactsValidationErrors.PHONE_INVALID
       );
     });

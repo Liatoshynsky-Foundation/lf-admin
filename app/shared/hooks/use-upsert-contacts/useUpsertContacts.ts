@@ -27,7 +27,7 @@ export const mapContactsInput = ({
   contactInformation: {
     foundationName: { uk: foundationName.uk.trim(), en: foundationName.en.trim() },
     address: { uk: address.uk.trim(), en: address.en.trim() },
-    phone: phone.trim().replace(/\s/g, ''),
+    phone: phone.trim().replace(/[\s().-]/g, ''),
     email: email.trim()
   },
   socialNetworks: socialNetworks.map(({ platform, link }) => ({

@@ -15,10 +15,11 @@ const emailSchema = z.string().trim().refine(
   contactsValidationErrors.EMAIL_INVALID
 );
 
-const phoneSchema = z.string().trim().refine(
-  (value) => value === '' || /^\+380\d{9}$/.test(value),
-  contactsValidationErrors.PHONE_INVALID
-);
+const phoneSchema = z
+  .string()
+  .trim()
+  .transform((value) => value.replace(/[\s().-]/g, ''))
+  .refine((value) => value === '' || z.e164().safeParse(value).success, contactsValidationErrors.PHONE_INVALID);
 
 const socialNetworkIconSchema = z.enum(
   SOCIAL_NETWORK_PLATFORMS.map(({ icon }) => icon) as [SocialNetworkIcon, ...SocialNetworkIcon[]],

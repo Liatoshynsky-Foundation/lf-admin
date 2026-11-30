@@ -54,6 +54,17 @@ describe('useUpsertContacts', () => {
         email: 'contact@example.com'
       });
     });
+
+    it('normalizes formatted international phone numbers to E.164', () => {
+      const input = {
+        ...CONTACT_INFORMATION,
+        phone: '+44 (20) 7946-0123'
+      };
+
+      expect(mapContactsInput({ contactInformation: input, socialNetworks: [] }).contactInformation.phone).toBe(
+        '+442079460123'
+      );
+    });
   });
 
   it('sends the mapped contacts input through the mutation helper', async () => {
