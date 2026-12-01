@@ -59,6 +59,33 @@ describe('useUpsertContacts', () => {
     expect(toast.success).toHaveBeenCalled();
   });
 
+  it('saves existing LinkedIn and TikTok entries without changing their icons', async () => {
+    jest.mocked(safeMutate).mockResolvedValue({ errors: [] });
+    const legacyNetworks = [
+      { id: 20, platform: 'linkedin' as const, link: 'https://linkedin.com/foundation' },
+      { id: 21, platform: 'tiktok' as const, link: 'https://tiktok.com/@foundation' }
+    ];
+    const { result } = renderHook(() => useUpsertContacts());
+
+    await result.current.updateContacts({ contactInformation: CONTACT_INFORMATION, socialNetworks: legacyNetworks });
+
+    expect(safeMutate).toHaveBeenCalledWith(
+      mutate,
+      {
+        input: {
+          contactInformation: CONTACT_INFORMATION,
+          socialNetworks: [
+            { icon: 'linkedin', link: 'https://linkedin.com/foundation' },
+            { icon: 'tiktok', link: 'https://tiktok.com/@foundation' }
+          ]
+        }
+      },
+      CONTACTS_SAVE_ERROR,
+      CONTACTS_SAVE_ERROR
+    );
+    expect(toast.success).toHaveBeenCalled();
+  });
+
   it('shows the mutation error and returns null when the helper fails', async () => {
     const error = new Error('Update failed');
     jest.mocked(safeMutate).mockRejectedValue(error);

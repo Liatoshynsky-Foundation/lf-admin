@@ -3,7 +3,7 @@ import type { SocialNetworkFormItem } from '~/constants/contacts';
 import type { IconPickerMenuProps } from '~/shared/components/icon-picker-menu/IconPickerMenu';
 import type { IconTextFieldProps } from '~/shared/components/icon-text-field/IconTextField';
 
-export const SOCIAL_NETWORK_ADD_LABEL = 'add network';
+export const SOCIAL_NETWORK_ADD_LABEL = 'Додати посилання';
 export const SOCIAL_NETWORK_UPDATE_LABEL = 'update';
 export const SOCIAL_NETWORK_DELETE_LABEL = 'delete';
 export const SOCIAL_NETWORK_ICON_LABEL = 'choose icon';
@@ -11,8 +11,9 @@ export const SOCIAL_NETWORK_FIELD_LABEL = 'URL';
 export const SOCIAL_NETWORK_SELECT_PREFIX = 'select-';
 export const SOCIAL_NETWORK_SELECT_WITHOUT_ANCHOR_LABEL = 'select-without-anchor';
 
-export const MockIconTextField = ({ value, onChange, onIconClick, onBlur }: IconTextFieldProps) => (
+export const MockIconTextField = ({ icon, value, onChange, onIconClick, onBlur }: IconTextFieldProps) => (
   <div>
+    {icon && <span data-testid="selected-network-icon" />}
     <button onClick={onIconClick}>choose icon</button>
     <input
       aria-label={SOCIAL_NETWORK_FIELD_LABEL}
@@ -28,7 +29,11 @@ export const MockConfigurableList = ({
   onCreate,
   onChange,
   onDelete,
-  renderItem
+  renderItem,
+  addBtnLabel,
+  showAddButton = true,
+  addButtonDisabled,
+  addButtonMessage
 }: ConfigurableListProps<SocialNetworkFormItem>) => (
   <div>
     {items.map((item, index) => (
@@ -45,7 +50,14 @@ export const MockConfigurableList = ({
         >{`${SOCIAL_NETWORK_UPDATE_LABEL}-${item.id}`}</button>
       </div>
     ))}
-    <button onClick={onCreate}>{SOCIAL_NETWORK_ADD_LABEL}</button>
+    {showAddButton && (
+      <>
+        <button disabled={addButtonDisabled} onClick={onCreate}>
+          {addBtnLabel}
+        </button>
+        {addButtonMessage && <div role="status">{addButtonMessage}</div>}
+      </>
+    )}
   </div>
 );
 
