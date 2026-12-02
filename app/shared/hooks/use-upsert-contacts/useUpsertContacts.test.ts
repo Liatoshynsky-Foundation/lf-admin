@@ -101,7 +101,7 @@ describe('useUpsertContacts', () => {
       mutate,
       {
         input: {
-          contactInformation: CONTACT_INFORMATION,
+          contactInformation: { ...CONTACT_INFORMATION, phone: '+380000000001' },
           socialNetworks: [
             { icon: 'linkedin', link: 'https://linkedin.com/foundation' },
             { icon: 'tiktok', link: 'https://tiktok.com/@foundation' }
