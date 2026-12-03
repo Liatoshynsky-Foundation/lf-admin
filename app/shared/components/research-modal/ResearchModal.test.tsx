@@ -53,18 +53,22 @@ jest.mock('~/types/graphql/generated/graphql', () => {
 });
 
 let latestMediaApply: ((result: MediaModalResult) => void) | null = null;
+let mockPersistUploadAsAsset: boolean | undefined;
 
 jest.mock('~/shared/components/media-modal/MediaModal', () => ({
   MediaModal: ({
     open,
     onApply,
-    onClose
+    onClose,
+    persistUploadAsAsset
   }: {
     open: boolean;
     onApply: (result: MediaModalResult) => void;
     onClose: () => void;
+    persistUploadAsAsset?: boolean;
   }) => {
     latestMediaApply = onApply;
+    mockPersistUploadAsAsset = persistUploadAsAsset;
     if (!open) return null;
     return (
       <div data-testid="mock-media-modal">
@@ -100,6 +104,7 @@ describe('ResearchModal', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     latestMediaApply = null;
+    mockPersistUploadAsAsset = undefined;
     createResearchWork.mockResolvedValue({});
     updateResearchWork.mockResolvedValue({});
     createAsset.mockResolvedValue({
@@ -188,6 +193,7 @@ describe('ResearchModal', () => {
   it('uploads a PDF through MediaModal, creates an asset, and saves pdfFile', async () => {
     render(<ResearchModal isOpen onClose={onClose} />);
 
+    expect(mockPersistUploadAsAsset).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Додати файл' }));
 
     await act(async () => {
@@ -209,7 +215,7 @@ describe('ResearchModal', () => {
       });
     });
 
-    await waitFor(() => expect(createAsset).toHaveBeenCalled());
+    await waitFor(() => expect(createAsset).toHaveBeenCalledTimes(1));
     expect(await screen.findByText('scan.pdf')).toBeInTheDocument();
 
     fillRequiredFields();
