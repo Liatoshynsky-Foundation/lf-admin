@@ -323,6 +323,17 @@ export function FilesPageContent({ activeTab }: FilesPageContentProps) {
     setDeleteModalState({ open: false, fileId: null });
   };
 
+  const handleRename = async (fileId: string, newFilename: string) => {
+    const file = allFiles.find((f) => f.id === fileId);
+    
+    if (!file) {
+      throw new Error('Файл не знайдено');
+    }
+    const oldUrl = file.downloadUrl ?? file.id;
+    await updatePersistedAsset(fileId, { filename: newFilename });
+    removeR2FileByUrl(oldUrl);
+  };
+
   const handleMakePrimary = async (fileId: string) => {
     try {
       const persistedId = await ensureAssetPersisted(fileId);
@@ -611,7 +622,7 @@ export function FilesPageContent({ activeTab }: FilesPageContentProps) {
         fileId={renameModalState.fileId}
         currentFilename={renameModalState.currentFilename}
         onClose={() => setRenameModalState((prev) => ({ ...prev, open: false }))}
-        onRename={(fileId, filename) => updatePersistedAsset(fileId, { filename })}
+        onRename={handleRename}
       />
       <DeleteFileModal
         disableScrollLock
