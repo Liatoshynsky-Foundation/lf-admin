@@ -145,6 +145,49 @@ describe('ContactsPageContent', () => {
     });
   });
 
+  it('prevents saving duplicate social network links and allows saving distinct links', async () => {
+    const duplicateSocialNetworks = SOCIAL_NETWORKS.map((item, id) => ({
+      ...item,
+      id,
+      link: id === 0 ? 'https://instagram.com/example' : id === 1 ? ' https://instagram.com/example ' : item.link
+    }));
+
+    mockUseContacts.mockReturnValue({
+      data: { ...CONTACTS_DATA, socialNetworks: duplicateSocialNetworks },
+      loading: false
+    });
+
+    mockUpdateContacts.mockResolvedValue({ data: { updateContacts: CONTACTS_DATA } });
+
+    const { rerender } = render(<ContactsPageContent />);
+
+    fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
+
+    expect(mockUpdateContacts).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(CONTACTS_VALIDATION_ERROR);
+
+    const distinctSocialNetworks = duplicateSocialNetworks.map((item, index) => ({
+      ...item,
+      link: index === 1 ? 'https://facebook.com/example' : item.link
+    }));
+
+    mockUseContacts.mockReturnValue({
+      data: { ...CONTACTS_DATA, socialNetworks: distinctSocialNetworks },
+      loading: false
+    });
+
+    rerender(<ContactsPageContent />);
+
+    fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
+
+    await waitFor(() => {
+      expect(mockUpdateContacts).toHaveBeenCalledWith({
+        contactInformation: CONTACT_INFORMATION,
+        socialNetworks: distinctSocialNetworks
+      });
+    });
+  });
+
   it('does not update contacts when validation fails', () => {
     mockUseContacts.mockReturnValue({
       data: {

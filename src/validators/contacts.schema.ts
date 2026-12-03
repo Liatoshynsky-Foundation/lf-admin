@@ -45,4 +45,17 @@ export const zContactsSchema = z.object({
       })
     )
     .max(12, contactsValidationErrors.SOCIAL_NETWORKS_LIMIT_REACHED)
+    .superRefine((socialNetworks, ctx) => {
+      socialNetworks.forEach(({ link }, index) => {
+        const isDuplicate = socialNetworks.some((item, otherIndex) => otherIndex !== index && item.link === link);
+
+        if (isDuplicate) {
+          ctx.addIssue({
+            code: 'custom',
+            message: contactsValidationErrors.DUPLICATE_SOCIAL_NETWORK_LINK,
+            path: [index, 'link']
+          });
+        }
+      });
+    })
 });
