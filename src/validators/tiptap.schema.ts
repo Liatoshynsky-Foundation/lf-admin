@@ -23,7 +23,7 @@ const TextNodeSchema = z.object({
   marks: z.array(MarkSchema).optional()
 });
 
-const ParagraphNodeSchema = z.object({
+export const ParagraphNodeSchema = z.object({
   type: z.literal(TipTapNodeTypes.paragraph),
   content: z.array(TextNodeSchema).optional()
 });
