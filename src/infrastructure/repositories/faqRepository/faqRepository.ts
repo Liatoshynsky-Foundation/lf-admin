@@ -1,50 +1,22 @@
 import { Model, Types } from 'mongoose';
 
-import type { LocalizedRichText, LocalizedString } from '~/domain/entities/BaseContent';
 import type { FaqItem } from '~/domain/entities/Faq';
 import type { FaqItemInput, IFaqRepository } from '~/domain/repositories/faqRepository';
 import dbConnect from '~/infrastructure/db/connect';
+import type { DbFaq, DbFaqItem } from '~/infrastructure/models/faq.model';
 
 export const FAQ_SLUG = 'faq';
-const MONGO_DUPLICATE_KEY_ERROR_CODE = 11000;
-
-const isDuplicateKeyError = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === MONGO_DUPLICATE_KEY_ERROR_CODE;
-
-export type DbFaqItem = {
-  _id: { toString(): string };
-  question?: Partial<LocalizedString>;
-  answer?: Partial<LocalizedRichText>;
-};
-
-export type DbFaq = {
-  _id: { toString(): string };
-  slug: string;
-  items: DbFaqItem[];
-  createdAt: Date | string;
-  updatedAt: Date | string;
-};
 
 type FaqRepositoryDeps = Readonly<{
   FaqModel: Pick<Model<DbFaq>, 'findOne' | 'findOneAndUpdate'>;
 }>;
 
-const toEntity = (item: DbFaqItem): FaqItem => ({
-  id: item._id.toString(),
-  question: {
-    uk: item.question?.uk ?? '',
-    en: item.question?.en ?? ''
-  },
-  answer: {
-    uk: item.answer?.uk ?? null,
-    en: item.answer?.en ?? null
-  }
-});
+const toEntity = ({ _id, question, answer }: DbFaqItem): FaqItem => ({ id: _id.toString(), question, answer });
 
-const toDbItem = ({ question, answer }: FaqItemInput): DbFaqItem => ({
-  _id: new Types.ObjectId(),
-  question: { uk: question.uk, en: question.en },
-  answer: { uk: answer.uk ?? null, en: answer.en ?? null }
+const toDbItem = ({ id, question, answer }: FaqItemInput): DbFaqItem => ({
+  _id: id && Types.ObjectId.isValid(id) ? new Types.ObjectId(id) : new Types.ObjectId(),
+  question,
+  answer
 });
 
 export const FaqRepository = ({ FaqModel }: FaqRepositoryDeps): IFaqRepository => ({
@@ -59,25 +31,14 @@ export const FaqRepository = ({ FaqModel }: FaqRepositoryDeps): IFaqRepository =
   updateFaqItems: async (items: FaqItemInput[]): Promise<FaqItem[]> => {
     await dbConnect();
 
-    const dbItems = items.map(toDbItem);
-    const upsert = () =>
-      FaqModel.findOneAndUpdate(
-        { slug: FAQ_SLUG },
-        { $set: { items: dbItems } },
-        { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
-      )
-        .lean<DbFaq>()
-        .exec();
+    const doc = await FaqModel.findOneAndUpdate(
+      { slug: FAQ_SLUG },
+      { $set: { items: items.map(toDbItem) } },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    )
+      .lean<DbFaq>()
+      .exec();
 
-    const doc = await upsert().catch((error: unknown) => {
-      if (isDuplicateKeyError(error)) return upsert();
-      throw error;
-    });
-
-    if (!doc) {
-      throw new Error('FAQ_SAVE_FAILED');
-    }
-
-    return doc.items.map(toEntity);
+    return (doc?.items ?? []).map(toEntity);
   }
 });

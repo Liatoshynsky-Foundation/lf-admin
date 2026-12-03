@@ -15,6 +15,7 @@ input FaqAnswerInput {
 }
 
 input FaqItemInput {
+  id: ID
   question: LocalizedStringInput!
   answer: FaqAnswerInput!
 }

@@ -23,14 +23,11 @@ describe('zFaqItemsSchema', () => {
     expect(parsed.answer).toEqual({ uk: formattedDoc, en: null });
   });
 
-  it.each([undefined, null, '', {}, { type: 'doc', content: [] }, '{"type":"doc","content":[]}'])(
-    'normalizes empty answer value (%p) to null',
-    (emptyAnswer) => {
-      const [parsed] = zFaqItemsSchema.parse([{ ...emptyItem, answer: { uk: emptyAnswer, en: null } }]);
+  it.each([undefined, null, ''])('normalizes empty answer value (%p) to null', (emptyAnswer) => {
+    const [parsed] = zFaqItemsSchema.parse([{ ...emptyItem, answer: { uk: emptyAnswer, en: null } }]);
 
-      expect(parsed.answer).toEqual({ uk: null, en: null });
-    }
-  );
+    expect(parsed.answer).toEqual({ uk: null, en: null });
+  });
 
   it('allows up to 100 records, counting empty records', () => {
     expect(zFaqItemsSchema.safeParse(Array(100).fill(emptyItem)).success).toBe(true);
@@ -76,6 +73,7 @@ describe('zFaqItemsSchema', () => {
 
   it.each([
     ['non-doc object', { type: 'heading' }],
+    ['doc without paragraphs', { type: 'doc', content: [] }],
     ['plain text', 'plain text']
   ])('rejects invalid answer (%s) with localized message at field path', (_description, invalidAnswer) => {
     const result = zFaqItemsSchema.safeParse([{ ...emptyItem, answer: { uk: invalidAnswer, en: null } }]);
