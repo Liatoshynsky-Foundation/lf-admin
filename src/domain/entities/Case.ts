@@ -1,6 +1,4 @@
-import type { JSONContent } from '@tiptap/core';
-
-import { LocalizedString } from './BaseContent';
+import { LocalizedRichText, LocalizedString } from './BaseContent';
 import { BaseContentStatuses } from '~/types/enums/common.enums';
 
 export type CasePdfFile = {
@@ -8,11 +6,6 @@ export type CasePdfFile = {
   url: string;
   mimeType: string;
 };
-
-export interface LocalizedRichText {
-  uk: JSONContent | null;
-  en: JSONContent | null;
-}
 
 export interface Case {
   id: string;

@@ -1,3 +1,5 @@
+import type { JSONContent } from '@tiptap/core';
+
 import { CropRect } from '~/types/common';
 import type { LocalizedString } from '~/types/localization';
 
@@ -13,6 +15,11 @@ export type LocalizedContent = {
   uk: unknown;
   en: unknown;
 };
+
+export interface LocalizedRichText {
+  uk: JSONContent | null;
+  en: JSONContent | null;
+}
 
 export type LocalizedImage = {
   src: string;
