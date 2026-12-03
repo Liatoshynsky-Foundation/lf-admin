@@ -105,5 +105,6 @@ export const contactsValidationErrors = {
   PLATFORM_INVALID: 'Оберіть зображення соціальної мережі',
   LINK_REQUIRED: 'Введіть посилання',
   LINK_TOO_LONG: 'Посилання не може перевищувати 150 символів',
-  SOCIAL_NETWORKS_LIMIT_REACHED: 'Можна додати не більше 12 посилань. Щоб додати нове, видаліть одне з наявних.'
+  SOCIAL_NETWORKS_LIMIT_REACHED: 'Можна додати не більше 12 посилань. Щоб додати нове, видаліть одне з наявних.',
+  DUPLICATE_SOCIAL_NETWORK_LINK: 'Це посилання вже додано.'
 } as const;
