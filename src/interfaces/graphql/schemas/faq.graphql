@@ -1,0 +1,28 @@
+type FaqAnswer {
+  uk: JSON
+  en: JSON
+}
+
+type FaqItem {
+  id: ID!
+  question: LocalizedString!
+  answer: FaqAnswer!
+}
+
+input FaqAnswerInput {
+  uk: JSON
+  en: JSON
+}
+
+input FaqItemInput {
+  question: LocalizedStringInput!
+  answer: FaqAnswerInput!
+}
+
+extend type Query {
+  faqItems: [FaqItem!]!
+}
+
+extend type Mutation {
+  updateFaqItems(items: [FaqItemInput!]!): [FaqItem!]!
+}

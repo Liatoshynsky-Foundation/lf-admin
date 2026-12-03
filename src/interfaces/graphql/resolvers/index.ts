@@ -10,6 +10,8 @@ import { ContactsMutation } from './contacts/contactsMutation';
 import { ContactsQuery } from './contacts/contactsQuery';
 import { EventsMutation } from './events/eventsMutation';
 import { EventsQuery } from './events/eventsQuery';
+import { FaqMutation } from './faq/faqMutation';
+import { FaqQuery } from './faq/faqQuery';
 import { FundMutation } from './fund/fundMutation';
 import { FundQuery } from './fund/fundQuery';
 import { MediaMentionsMutation } from './media-mentions/mediaMentionMutation';
@@ -39,7 +41,8 @@ export const resolvers = {
     ...FundMutation,
     ...ContactsMutation,
     ...ResearchWorkMutation,
-    ...PaymentDetailsMutation
+    ...PaymentDetailsMutation,
+    ...FaqMutation
   },
   Query: {
     ...AdminQuery,
@@ -54,7 +57,8 @@ export const resolvers = {
     ...FundQuery,
     ...ContactsQuery,
     ...ResearchWorkQuery,
-    ...PaymentDetailsQuery
+    ...PaymentDetailsQuery,
+    ...FaqQuery
   },
   Case: {
     ...CaseType
