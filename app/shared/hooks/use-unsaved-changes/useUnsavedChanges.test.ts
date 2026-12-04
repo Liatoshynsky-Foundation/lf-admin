@@ -55,4 +55,25 @@ describe('useUnsavedChanges', () => {
 
     expect(setDirtyPath).toHaveBeenCalledWith('/publications', false);
   });
+
+  it('should prevent the browser from unloading while there are unsaved changes', () => {
+    renderHook(() => useUnsavedChanges(true));
+    const event = new Event('beforeunload', { cancelable: true });
+
+    window.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('should not prevent the browser from unloading after changes are cleared', () => {
+    const { rerender } = renderHook(({ dirty }) => useUnsavedChanges(dirty), {
+      initialProps: { dirty: true }
+    });
+
+    rerender({ dirty: false });
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+  });
 });

@@ -26,11 +26,33 @@ import {
 import CollapsibleBlock from '~/ds-components/collapsible-block/CollapsibleBlock';
 import { ContentPageLayout } from '~/shared/components/content-page-layout/ContentPageLayout';
 import { EmptyState } from '~/shared/components/empty-state';
+import { useUnsavedChanges } from '~/shared/hooks/use-unsaved-changes/useUnsavedChanges';
 import {
   getFormErrorsByPrefix,
   useZodFormValidation
 } from '~/shared/hooks/use-zod-form-validation/useZodFormValidation';
 import { zContactsSchema } from '~/validators/contacts.schema';
+
+const areContactsEqual = (left: ContactsUpdateInput, right: ContactsUpdateInput) => {
+  const leftInformation = left.contactInformation;
+  const rightInformation = right.contactInformation;
+  const hasSameContactInformation =
+    leftInformation.foundationName.uk === rightInformation.foundationName.uk &&
+    leftInformation.foundationName.en === rightInformation.foundationName.en &&
+    leftInformation.address.uk === rightInformation.address.uk &&
+    leftInformation.address.en === rightInformation.address.en &&
+    leftInformation.phone === rightInformation.phone &&
+    leftInformation.email === rightInformation.email;
+
+  return (
+    hasSameContactInformation &&
+    left.socialNetworks.length === right.socialNetworks.length &&
+    left.socialNetworks.every((network, index) => {
+      const savedNetwork = right.socialNetworks[index];
+      return savedNetwork !== undefined && network.platform === savedNetwork.platform && network.link === savedNetwork.link;
+    })
+  );
+};
 
 const ContactsPageContent = () => {
   const { data, loading } = useContacts();
@@ -38,6 +60,7 @@ const ContactsPageContent = () => {
 
   const [contactInformation, setContactInformation] = useState<ContactInformation>(INITIAL_CONTACT_INFORMATION);
   const [socialNetworks, setSocialNetworks] = useState<SocialNetworkFormItem[]>([]);
+  const [savedContacts, setSavedContacts] = useState<ContactsUpdateInput | null>(null);
   const { errors, validateOnSubmit, revalidateFields, clearFieldErrors, resetValidation } =
     useZodFormValidation({
       validate: (input: ContactsUpdateInput) => zContactsSchema.safeParse(mapContactsInput(input))
@@ -45,12 +68,21 @@ const ContactsPageContent = () => {
 
   const contactInformationErrors = getFormErrorsByPrefix(errors, 'contactInformation');
   const socialNetworksErrors = getFormErrorsByPrefix(errors, 'socialNetworks');
+  const currentContacts = { contactInformation, socialNetworks };
+  const hasUnsavedChanges = savedContacts !== null && !areContactsEqual(currentContacts, savedContacts);
+
+  useUnsavedChanges(hasUnsavedChanges);
 
   useEffect(() => {
     if (!data) return;
 
+    const loadedContacts = {
+      contactInformation: data.contactInformation,
+      socialNetworks: data.socialNetworks.map((socialNetwork, id) => ({ ...socialNetwork, id }))
+    };
+    setSavedContacts(loadedContacts);
     setContactInformation(data.contactInformation);
-    setSocialNetworks(data.socialNetworks.map((socialNetwork, id) => ({ ...socialNetwork, id })));
+    setSocialNetworks(loadedContacts.socialNetworks);
   }, [data]);
 
   const handleSave = async () => {
@@ -62,7 +94,10 @@ const ContactsPageContent = () => {
     }
 
     const updateResult = await updateContacts(input);
-    if (updateResult) resetValidation();
+    if (updateResult) {
+      setSavedContacts(input);
+      resetValidation();
+    }
   };
 
   const handleContactFieldChange = (field: keyof ContactInformation, fieldLocale?: ContactsLocale) => {
@@ -99,7 +134,13 @@ const ContactsPageContent = () => {
     <ContentPageLayout
       title={<Typography variant="h4">Контакти</Typography>}
       showBackButton={false}
-      rightActions={<ContactsHeaderActions onSave={() => void handleSave()} saving={saving} />}
+      rightActions={
+        <ContactsHeaderActions
+          onSave={() => void handleSave()}
+          saving={saving}
+          disabled={!hasUnsavedChanges}
+        />
+      }
     >
       <CollapsibleBlock title="Контакти" defaultExpanded>
         <Box sx={styles.content}>
