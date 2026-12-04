@@ -8,10 +8,12 @@ import {
   CONTACTS_ERROR,
   CONTACTS_LOADING,
   CONTACTS_VALIDATION_ERROR,
-  INITIAL_CONTACT_INFORMATION
+  INITIAL_CONTACT_INFORMATION,
+  type SocialNetworkFormItem
 } from '~/constants/contacts';
 
 const mockUseContacts = jest.fn();
+const mockUseUnsavedChanges = jest.fn();
 const mockUpdateContacts = jest.fn();
 const SAVE_BUTTON_LABEL = 'save contacts';
 const CONTACT_INFORMATION_ID = 'contacts-page-content';
@@ -22,8 +24,16 @@ const LOCALIZED_FIELD_BLUR_LABEL = 'blur localized field';
 const PLAIN_FIELD_BLUR_LABEL = 'blur plain field';
 const SOCIAL_NETWORK_FIELD_CHANGE_LABEL = 'change social network field';
 const SOCIAL_NETWORK_FIELD_BLUR_LABEL = 'blur social network field';
+const EDIT_CONTACT_INFORMATION_LABEL = 'edit contact information';
+const EDIT_CONTACT_EMAIL_LABEL = 'edit contact email';
+const EDIT_SOCIAL_NETWORK_LABEL = 'edit social network';
+const ADD_SOCIAL_NETWORK_LABEL = 'add social network';
+const DELETE_SOCIAL_NETWORK_LABEL = 'delete social network';
 
 jest.mock('~/shared/hooks/use-contacts/useContacts', () => ({ useContacts: () => mockUseContacts() }));
+jest.mock('~/shared/hooks/use-unsaved-changes/useUnsavedChanges', () => ({
+  useUnsavedChanges: (hasUnsavedChanges: boolean) => mockUseUnsavedChanges(hasUnsavedChanges)
+}));
 jest.mock('react-hot-toast', () => ({ __esModule: true, default: { error: jest.fn() } }));
 jest.mock('~/shared/hooks/use-upsert-contacts/useUpsertContacts', () => {
   const actual = jest.requireActual('~/shared/hooks/use-upsert-contacts/useUpsertContacts');
@@ -57,9 +67,9 @@ jest.mock('~/shared/components/empty-state', () => ({
 }));
 jest.mock('./ContactsHeaderActions', () => ({
   __esModule: true,
-  ContactsHeaderActions: ({ onSave }: { onSave: () => void }) => (
+  ContactsHeaderActions: ({ onSave, disabled }: { onSave: () => void; disabled: boolean }) => (
     <div>
-      <button onClick={onSave}>{SAVE_BUTTON_LABEL}</button>
+      <button onClick={onSave} disabled={disabled}>{SAVE_BUTTON_LABEL}</button>
     </div>
   )
 }));
@@ -67,11 +77,13 @@ jest.mock('./section-blocks/ContactInformationBlock', () => ({
   __esModule: true,
   ContactInformationBlock: ({
     data,
+    onChange,
     errors,
     onFieldChange,
     onFieldBlur
   }: {
     data: ContactInformation;
+    onChange: (data: ContactInformation) => void;
     errors?: Record<string, string>;
     onFieldChange?: (field: keyof ContactInformation, fieldLocale?: 'uk' | 'en') => void;
     onFieldBlur?: (field: keyof ContactInformation, fieldLocale?: 'uk' | 'en') => void;
@@ -80,6 +92,29 @@ jest.mock('./section-blocks/ContactInformationBlock', () => ({
       <input aria-label={CONTACT_NAME_INPUT_LABEL} value={data.foundationName.uk} readOnly />
       <input aria-label="English contact name" value={data.foundationName.en} readOnly />
       {errors && Object.keys(errors).length > 0 && <span data-testid="contact-errors">errors</span>}
+      <button
+        onClick={() =>
+          onChange({
+            ...data,
+            foundationName: {
+              ...data.foundationName,
+              uk: data.foundationName.uk === 'Updated Foundation' ? CONTACT_INFORMATION.foundationName.uk : 'Updated Foundation'
+            }
+          })
+        }
+      >
+        {EDIT_CONTACT_INFORMATION_LABEL}
+      </button>
+      <button
+        onClick={() =>
+          onChange({
+            ...data,
+            email: data.email.includes('@') ? 'not-an-email' : CONTACT_INFORMATION.email
+          })
+        }
+      >
+        {EDIT_CONTACT_EMAIL_LABEL}
+      </button>
       <button onClick={() => onFieldChange?.('foundationName', 'uk')}>{LOCALIZED_FIELD_CHANGE_LABEL}</button>
       <button onClick={() => onFieldChange?.('email')}>{PLAIN_FIELD_CHANGE_LABEL}</button>
       <button onClick={() => onFieldBlur?.('foundationName', 'uk')}>{LOCALIZED_FIELD_BLUR_LABEL}</button>
@@ -90,15 +125,50 @@ jest.mock('./section-blocks/ContactInformationBlock', () => ({
 jest.mock('./section-blocks/SocialNetworksBlock', () => ({
   __esModule: true,
   SocialNetworksBlock: ({
+    items,
+    onChange,
     onFieldChange,
     onFieldBlur
   }: {
+    items: SocialNetworkFormItem[];
+    onChange: (items: SocialNetworkFormItem[]) => void;
     onFieldChange?: (index: number) => void;
     onFieldBlur?: (index: number) => void;
   }) => (
     <div data-testid="social-networks">
       <button onClick={() => onFieldChange?.(0)}>{SOCIAL_NETWORK_FIELD_CHANGE_LABEL}</button>
       <button onClick={() => onFieldBlur?.(0)}>{SOCIAL_NETWORK_FIELD_BLUR_LABEL}</button>
+      <button
+        onClick={() =>
+          onChange([
+            ...items,
+            { id: 20, platform: 'facebook', link: 'https://facebook.com/new' }
+          ])
+        }
+      >
+        {ADD_SOCIAL_NETWORK_LABEL}
+      </button>
+      <button
+        onClick={() =>
+          onChange(
+            items.map((item, index) =>
+              index === 0
+                ? {
+                  ...item,
+                  link:
+                      item.link === 'https://facebook.com/edited'
+                        ? SOCIAL_NETWORKS[0].link
+                        : 'https://facebook.com/edited'
+                }
+                : item
+            )
+          )
+        }
+      >
+        {EDIT_SOCIAL_NETWORK_LABEL}
+      </button>
+      <button onClick={() => onChange(items.slice(1))}>{DELETE_SOCIAL_NETWORK_LABEL}</button>
+      <button onClick={() => onChange(items.filter(({ id }) => id !== 20))}>remove added social network</button>
     </div>
   )
 }));
@@ -130,19 +200,15 @@ describe('ContactsPageContent', () => {
     expect(screen.getByRole('textbox', { name: CONTACT_NAME_INPUT_LABEL })).toHaveValue('');
   });
 
-  it('allows saving when all optional contact fields are empty', () => {
+  it('disables saving when contacts match the saved data', () => {
     mockUseContacts.mockReturnValue({
       data: { ...CONTACTS_DATA, contactInformation: INITIAL_CONTACT_INFORMATION },
       loading: false
     });
     render(<ContactsPageContent />);
 
-    fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
-
-    expect(mockUpdateContacts).toHaveBeenCalledWith({
-      contactInformation: INITIAL_CONTACT_INFORMATION,
-      socialNetworks: SOCIAL_NETWORKS.map((item, id) => ({ ...item, id }))
-    });
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeDisabled();
+    expect(mockUpdateContacts).not.toHaveBeenCalled();
   });
 
   it('prevents saving duplicate social network links and allows saving distinct links', async () => {
@@ -189,15 +255,13 @@ describe('ContactsPageContent', () => {
   });
 
   it('does not update contacts when validation fails', () => {
-    mockUseContacts.mockReturnValue({
-      data: {
-        ...CONTACTS_DATA,
-        contactInformation: { ...CONTACT_INFORMATION, email: 'invalid-email' }
-      },
-      loading: false
-    });
+    mockUseContacts.mockReturnValue({ data: CONTACTS_DATA, loading: false });
     render(<ContactsPageContent />);
 
+    fireEvent.click(screen.getByRole('button', { name: EDIT_CONTACT_EMAIL_LABEL }));
+    fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
+
+    expect(screen.getByTestId('contact-errors')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
 
     expect(mockUpdateContacts).not.toHaveBeenCalled();
@@ -211,7 +275,7 @@ describe('ContactsPageContent', () => {
     expect(screen.getByRole('textbox', { name: CONTACT_NAME_INPUT_LABEL })).toHaveValue(CONTACT_INFORMATION.foundationName.uk);
     expect(screen.getByRole('textbox', { name: 'English contact name' })).toHaveValue(CONTACT_INFORMATION.foundationName.en);
 
-    fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
+    fireEvent.click(screen.getByRole('button', { name: EDIT_CONTACT_INFORMATION_LABEL }));
 
     fireEvent.click(screen.getByRole('button', { name: LOCALIZED_FIELD_CHANGE_LABEL }));
     fireEvent.click(screen.getByRole('button', { name: PLAIN_FIELD_CHANGE_LABEL }));
@@ -219,10 +283,14 @@ describe('ContactsPageContent', () => {
     fireEvent.click(screen.getByRole('button', { name: PLAIN_FIELD_BLUR_LABEL }));
     fireEvent.click(screen.getByRole('button', { name: SOCIAL_NETWORK_FIELD_CHANGE_LABEL }));
     fireEvent.click(screen.getByRole('button', { name: SOCIAL_NETWORK_FIELD_BLUR_LABEL }));
+    fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
 
     await waitFor(() => {
       expect(mockUpdateContacts).toHaveBeenCalledWith({
-        contactInformation: CONTACT_INFORMATION,
+        contactInformation: {
+          ...CONTACT_INFORMATION,
+          foundationName: { ...CONTACT_INFORMATION.foundationName, uk: 'Updated Foundation' }
+        },
         socialNetworks: SOCIAL_NETWORKS.map((item, id) => ({ ...item, id }))
       });
     });
@@ -238,19 +306,49 @@ describe('ContactsPageContent', () => {
     });
     mockUpdateContacts.mockResolvedValue({ data: { updateContacts: CONTACTS_DATA } });
 
-    const { rerender } = render(<ContactsPageContent />);
+    render(<ContactsPageContent />);
 
-    fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
-    expect(screen.getByTestId('contact-errors')).toBeInTheDocument();
-
-    mockUseContacts.mockReturnValue({ data: CONTACTS_DATA, loading: false });
-    rerender(<ContactsPageContent />);
-
+    fireEvent.click(screen.getByRole('button', { name: EDIT_CONTACT_EMAIL_LABEL }));
     fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
 
     await waitFor(() => {
       expect(screen.queryByTestId('contact-errors')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeDisabled();
     });
     expect(mockUpdateContacts).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps unsaved changes active after a failed save and clears them after reverting', async () => {
+    mockUseContacts.mockReturnValue({ data: CONTACTS_DATA, loading: false });
+    mockUpdateContacts.mockResolvedValue(null);
+    render(<ContactsPageContent />);
+
+    fireEvent.click(screen.getByRole('button', { name: EDIT_CONTACT_INFORMATION_LABEL }));
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
+    await waitFor(() => expect(mockUpdateContacts).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: EDIT_CONTACT_INFORMATION_LABEL }));
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeDisabled();
+  });
+
+  it('tracks social network additions, edits, and deletions as unsaved changes', () => {
+    mockUseContacts.mockReturnValue({ data: CONTACTS_DATA, loading: false });
+    render(<ContactsPageContent />);
+
+    fireEvent.click(screen.getByRole('button', { name: ADD_SOCIAL_NETWORK_LABEL }));
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'remove added social network' }));
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: EDIT_SOCIAL_NETWORK_LABEL }));
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: EDIT_SOCIAL_NETWORK_LABEL }));
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: DELETE_SOCIAL_NETWORK_LABEL }));
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeEnabled();
   });
 });
