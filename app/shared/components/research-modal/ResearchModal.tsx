@@ -160,6 +160,7 @@ const ResearchModal = ({
         initial={{ tab: 'GALLERY' }}
         mediaKind="pdf"
         onClose={() => setIsMediaOpen(false)}
+        persistUploadAsAsset={false}
         onApply={handleApplyPdf}
         renderers={{
           upload: (props) => (

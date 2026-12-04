@@ -221,6 +221,7 @@ const CompositionModal: React.FC<CompositionModalProps> = ({ isOpen, onClose, mo
         open={isUploadModalOpen}
         initial={uploadModalInitial}
         onClose={handleCloseUploadFlow}
+        persistUploadAsAsset={false}
         onApply={handleUploadApply}
         renderers={dynamicRenderers}
         hideTabs={true}

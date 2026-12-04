@@ -20,6 +20,7 @@ interface MockCompositionModalViewProps {
 
 interface MockMediaModalProps {
   readonly open: boolean;
+  readonly persistUploadAsAsset?: boolean;
   readonly renderers?: { upload?: (props: Record<string, unknown>) => React.ReactNode };
   readonly onClose: () => void;
   readonly onApply: (result: MediaModalResult & { uploadResult?: UploadResult }) => Promise<void>;
@@ -220,6 +221,10 @@ describe('CompositionModal', () => {
     expect(screen.queryByTestId('media-modal')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('action-trigger-upload-audio'));
     expect(screen.getByTestId('media-modal')).toBeInTheDocument();
+
+    const mediaModalMock = jest.requireMock('~/shared/components/media-modal/MediaModal').MediaModal;
+    expect(mediaModalMock.mock.calls.at(-1)?.[0].persistUploadAsAsset).toBe(false);
+
     fireEvent.click(screen.getByTestId('media-modal-close'));
     expect(screen.queryByTestId('media-modal')).not.toBeInTheDocument();
   });
@@ -239,6 +244,7 @@ describe('CompositionModal', () => {
           update: expect.any(Function)
         })
       );
+      expect(createAssetMutationMock).toHaveBeenCalledTimes(1);
       cacheUpdateFn = createAssetMutationMock.mock.calls[0][0].update;
     });
 

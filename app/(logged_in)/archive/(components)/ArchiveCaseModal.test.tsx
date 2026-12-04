@@ -62,6 +62,7 @@ interface MediaModalProps {
   open?: boolean;
   initial?: { tab: string };
   mediaKind?: string;
+  persistUploadAsAsset?: boolean;
   onClose?: () => void;
   onApply?: (result: unknown) => void;
   renderers?: {
@@ -106,11 +107,12 @@ jest.mock('./archive-case-modal-view/ArchiveCaseModalView', () => ({
 
 jest.mock('~/shared/components/media-modal/MediaModal', () => ({
   __esModule: true,
-  MediaModal: ({ open, initial, mediaKind, onClose, onApply, renderers }: MediaModalProps) =>
+  MediaModal: ({ open, initial, mediaKind, persistUploadAsAsset, onClose, onApply, renderers }: MediaModalProps) =>
     open ? (
       <div data-testid="media-modal">
         <span data-testid="media-initial">{JSON.stringify(initial)}</span>
         <span data-testid="media-kind">{mediaKind}</span>
+        <span data-testid="media-persist-upload-as-asset">{String(persistUploadAsAsset)}</span>
         <button data-testid="media-close-btn" onClick={onClose}>
           Close
         </button>
@@ -321,6 +323,7 @@ describe('ArchiveCaseModal', () => {
 
       expect(screen.getByTestId('media-modal')).toBeInTheDocument();
       expect(screen.getByTestId('media-kind')).toHaveTextContent('pdf');
+      expect(screen.getByTestId('media-persist-upload-as-asset')).toHaveTextContent('false');
 
       await user.click(screen.getByTestId('media-close-btn'));
       expect(mockHandleCloseUploadFlow).toHaveBeenCalledTimes(1);
@@ -359,6 +362,7 @@ describe('ArchiveCaseModal', () => {
           }
         }
       });
+      expect(mockCreateAsset).toHaveBeenCalledTimes(1);
       expect(mockHandleApplyPdf).toHaveBeenCalledWith({ uploadResult: createdAsset });
       expect(toast.success).toHaveBeenCalledWith('Файл успішно завантажено');
       expect(mockHandleCloseUploadFlow).toHaveBeenCalledTimes(1);

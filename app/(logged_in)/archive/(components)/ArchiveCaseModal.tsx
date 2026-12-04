@@ -143,6 +143,7 @@ export const ArchiveCaseModal = ({
         initial={{ tab: 'GALLERY' }}
         mediaKind="pdf"
         onClose={handleCloseUploadFlow}
+        persistUploadAsAsset={false}
         onApply={handleApplyPdf}
         hideTabs={false}
         renderers={{
