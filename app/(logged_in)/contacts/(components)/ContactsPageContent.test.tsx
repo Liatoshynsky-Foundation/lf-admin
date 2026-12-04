@@ -29,6 +29,8 @@ const EDIT_CONTACT_EMAIL_LABEL = 'edit contact email';
 const EDIT_SOCIAL_NETWORK_LABEL = 'edit social network';
 const ADD_SOCIAL_NETWORK_LABEL = 'add social network';
 const DELETE_SOCIAL_NETWORK_LABEL = 'delete social network';
+const DUPLICATE_SOCIAL_NETWORKS_LABEL = 'duplicate social network links';
+const MAKE_SOCIAL_NETWORKS_DISTINCT_LABEL = 'make social network links distinct';
 
 jest.mock('~/shared/hooks/use-contacts/useContacts', () => ({ useContacts: () => mockUseContacts() }));
 jest.mock('~/shared/hooks/use-unsaved-changes/useUnsavedChanges', () => ({
@@ -167,6 +169,30 @@ jest.mock('./section-blocks/SocialNetworksBlock', () => ({
       >
         {EDIT_SOCIAL_NETWORK_LABEL}
       </button>
+      <button
+        onClick={() =>
+          onChange(
+            items.map((item, index) => ({
+              ...item,
+              link:
+                index === 0
+                  ? 'https://instagram.com/example'
+                  : index === 1
+                    ? ' https://instagram.com/example '
+                    : item.link
+            }))
+          )
+        }
+      >
+        {DUPLICATE_SOCIAL_NETWORKS_LABEL}
+      </button>
+      <button
+        onClick={() =>
+          onChange(items.map((item, index) => (index === 1 ? { ...item, link: 'https://facebook.com/example' } : item)))
+        }
+      >
+        {MAKE_SOCIAL_NETWORKS_DISTINCT_LABEL}
+      </button>
       <button onClick={() => onChange(items.slice(1))}>{DELETE_SOCIAL_NETWORK_LABEL}</button>
       <button onClick={() => onChange(items.filter(({ id }) => id !== 20))}>remove added social network</button>
     </div>
@@ -212,44 +238,29 @@ describe('ContactsPageContent', () => {
   });
 
   it('prevents saving duplicate social network links and allows saving distinct links', async () => {
-    const duplicateSocialNetworks = SOCIAL_NETWORKS.map((item, id) => ({
-      ...item,
-      id,
-      link: id === 0 ? 'https://instagram.com/example' : id === 1 ? ' https://instagram.com/example ' : item.link
-    }));
-
-    mockUseContacts.mockReturnValue({
-      data: { ...CONTACTS_DATA, socialNetworks: duplicateSocialNetworks },
-      loading: false
-    });
-
+    mockUseContacts.mockReturnValue({ data: CONTACTS_DATA, loading: false });
     mockUpdateContacts.mockResolvedValue({ data: { updateContacts: CONTACTS_DATA } });
+    render(<ContactsPageContent />);
 
-    const { rerender } = render(<ContactsPageContent />);
-
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: DUPLICATE_SOCIAL_NETWORKS_LABEL }));
+    expect(screen.getByRole('button', { name: SAVE_BUTTON_LABEL })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
 
     expect(mockUpdateContacts).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith(CONTACTS_VALIDATION_ERROR);
 
-    const distinctSocialNetworks = duplicateSocialNetworks.map((item, index) => ({
-      ...item,
-      link: index === 1 ? 'https://facebook.com/example' : item.link
-    }));
-
-    mockUseContacts.mockReturnValue({
-      data: { ...CONTACTS_DATA, socialNetworks: distinctSocialNetworks },
-      loading: false
-    });
-
-    rerender(<ContactsPageContent />);
-
+    fireEvent.click(screen.getByRole('button', { name: MAKE_SOCIAL_NETWORKS_DISTINCT_LABEL }));
     fireEvent.click(screen.getByRole('button', { name: SAVE_BUTTON_LABEL }));
 
     await waitFor(() => {
       expect(mockUpdateContacts).toHaveBeenCalledWith({
         contactInformation: CONTACT_INFORMATION,
-        socialNetworks: distinctSocialNetworks
+        socialNetworks: SOCIAL_NETWORKS.map((item, id) => ({
+          ...item,
+          id,
+          link: id === 0 ? 'https://instagram.com/example' : 'https://facebook.com/example'
+        }))
       });
     });
   });

@@ -22,7 +22,6 @@ export const useUnsavedChanges = (hasUnsavedChanges: boolean) => {
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
-      event.returnValue = '';
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);
