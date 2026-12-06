@@ -29,13 +29,17 @@ describe('WorksTabPage', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the compositions page content for a supported tab', async () => {
-    const result = await WorksTabPage({ params: Promise.resolve({ tab: 'compositions' }) });
+  it.each(['op', 'sineop'])('renders the page content for the supported "%s" tab', async (tab) => {
+    const result = await WorksTabPage({ params: Promise.resolve({ tab }) });
 
     render(result as React.ReactElement);
 
     expect(mockNotFound).not.toHaveBeenCalled();
-    expect(screen.getByTestId('works-page-content')).toHaveTextContent('compositions');
+    expect(screen.getByTestId('works-page-content')).toHaveTextContent(tab);
+  });
+
+  it('calls notFound for the removed "compositions" tab', async () => {
+    await expect(WorksTabPage({ params: Promise.resolve({ tab: 'compositions' }) })).rejects.toThrow('notFound');
   });
 
   it('calls notFound for an unsupported tab', async () => {

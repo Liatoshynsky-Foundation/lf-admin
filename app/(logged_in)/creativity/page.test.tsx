@@ -249,7 +249,8 @@ describe('Creativity page', () => {
     expect(screen.getByRole('tab', { name: 'Всі' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: 'Опуси' })).toHaveAttribute('href', '/creativity/op');
     expect(screen.getByRole('tab', { name: 'Безопусні' })).toHaveAttribute('href', '/creativity/sineop');
-    expect(screen.getByRole('tab', { name: 'Твори' })).toHaveAttribute('href', '/creativity/compositions');
+    expect(screen.queryByRole('tab', { name: 'Твори' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Всі', 'Опуси', 'Безопусні']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Створити' }));
 
