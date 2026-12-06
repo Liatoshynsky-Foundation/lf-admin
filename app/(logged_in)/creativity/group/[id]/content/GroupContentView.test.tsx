@@ -217,6 +217,15 @@ describe('GroupContentView Component', () => {
       expect(screen.getByTestId('group-works-section')).toBeInTheDocument();
       expect(screen.getByTestId('group-performances-section')).toBeInTheDocument();
     });
+  
+    it('should show the opus performances block heading', () => {
+      render(<GroupContentView id="123" />);
+
+      expect(screen.getByTestId('collapsible-block-Виконання опусу')).toContainElement(
+        screen.getByTestId('group-performances-section')
+      );
+      expect(screen.queryByTestId('collapsible-block-Виконання опису')).not.toBeInTheDocument();
+    });
   });
 
   describe('Header & Navigation Actions', () => {

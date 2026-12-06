@@ -164,6 +164,13 @@ describe('GroupDetailsSection Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
+  
+  it('should show the English translation reminder above the fields', () => {
+    render(<GroupDetailsSection {...defaultProps} />);
+
+    expect(screen.getByText('Не забудьте перекласти цей розділ англійською мовою')).toBeInTheDocument();
+    expect(screen.queryByText('Поля заповняються автоматично')).not.toBeInTheDocument();
+  });
 
   it('should render all fields with correct initial values', () => {
     render(<GroupDetailsSection {...defaultProps} />);
