@@ -76,7 +76,7 @@ export const GroupDetailsSection = ({ data, currentLanguage, errors, onChange }:
     <Box sx={styles.mainContainer}>
       <Box sx={styles.headerRow}>
         <Typography variant="body2" sx={styles.typographyTitle} color="text.secondary">
-          Поля заповняються автоматично
+          Не забудьте перекласти цей розділ англійською мовою
         </Typography>
 
         <Divider sx={styles.divider} />

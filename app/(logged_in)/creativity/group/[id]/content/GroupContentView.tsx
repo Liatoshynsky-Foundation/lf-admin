@@ -120,7 +120,7 @@ export const GroupContentView = ({ id }: GroupContentViewProps) => {
       );
     case 'performances':
       return (
-        <CollapsibleBlock title="Виконання опису" defaultExpanded grip>
+        <CollapsibleBlock title="Виконання опусу" defaultExpanded grip>
           <GroupPerformancesSection
             currentLanguage={currentLanguage}
             performances={groupData.performances}
