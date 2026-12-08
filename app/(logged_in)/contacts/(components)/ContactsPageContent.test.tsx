@@ -60,10 +60,19 @@ jest.mock('~/ds-components/collapsible-block/CollapsibleBlock', () => ({
 }));
 jest.mock('~/shared/components/empty-state', () => ({
   __esModule: true,
-  EmptyState: ({ title, description }: { title: string; description: string }) => (
+  EmptyState: ({
+    title,
+    description,
+    action
+  }: {
+    title: string;
+    description: string;
+    action?: { label: string; onClick: () => void };
+  }) => (
     <div>
       <h1>{title}</h1>
       <p>{description}</p>
+      {action && <button onClick={action.onClick}>{action.label}</button>}
     </div>
   )
 }));
@@ -198,6 +207,7 @@ jest.mock('./section-blocks/SocialNetworksBlock', () => ({
     </div>
   )
 }));
+const mockRefetch = jest.fn();
 
 describe('ContactsPageContent', () => {
   beforeEach(() => {
@@ -214,6 +224,29 @@ describe('ContactsPageContent', () => {
     mockUseContacts.mockReturnValue({ data: null, loading: false });
     render(<ContactsPageContent />);
     expect(screen.getByText(CONTACTS_ERROR.title)).toBeInTheDocument();
+    expect(screen.getByText(CONTACTS_ERROR.retryLabel)).toBeInTheDocument();
+  });
+
+  it('shows loading state when retry is clicked', async () => {
+    mockUseContacts.mockReturnValue({ data: null, loading: false, refetch: mockRefetch });
+
+    mockRefetch.mockImplementation(async () => {
+      mockUseContacts.mockReturnValue({ data: null, loading: true, refetch: mockRefetch });
+    });
+
+    const { rerender } = render(<ContactsPageContent />);
+
+    expect(screen.getByText(CONTACTS_ERROR.title)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: CONTACTS_ERROR.retryLabel }));
+
+    await waitFor(() => {
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(<ContactsPageContent />);
+
+    expect(screen.getByText(CONTACTS_LOADING.title)).toBeInTheDocument();
   });
 
   it('renders empty contact information fields when no contact information exists', () => {

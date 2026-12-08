@@ -55,7 +55,7 @@ const areContactsEqual = (left: ContactsUpdateInput, right: ContactsUpdateInput)
 };
 
 const ContactsPageContent = () => {
-  const { data, loading } = useContacts();
+  const { data, loading, refetch } = useContacts();
   const { updateContacts, loading: saving } = useUpsertContacts();
 
   const [contactInformation, setContactInformation] = useState<ContactInformation>(INITIAL_CONTACT_INFORMATION);
@@ -126,8 +126,17 @@ const ContactsPageContent = () => {
     return <EmptyState title={CONTACTS_LOADING.title} description={CONTACTS_LOADING.description} />;
   }
 
+  const handleRetry = async () => {
+    await refetch();
+  };
+
+  const retryAction = {
+    label: CONTACTS_ERROR.retryLabel,
+    onClick: handleRetry
+  };
+
   if (!data) {
-    return <EmptyState title={CONTACTS_ERROR.title} description={CONTACTS_ERROR.description} />;
+    return <EmptyState title={CONTACTS_ERROR.title} description={CONTACTS_ERROR.description} action={retryAction} />;
   }
 
   return (
