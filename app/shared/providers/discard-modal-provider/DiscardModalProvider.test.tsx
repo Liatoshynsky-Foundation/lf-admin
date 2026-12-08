@@ -31,8 +31,10 @@ jest.mock('~/shared/components/design-system/discard-changes-modal/DiscardChange
   default: ({ open, handleClose, handleSubmit }: MockModalProps) =>
     open ? (
       <div>
-        <button onClick={handleClose}>Cancel</button>
-        <button onClick={handleSubmit}>Confirm</button>
+        <div>Скасувати зміни?</div>
+        <div>Усі внесені зміни буде втрачено. Ви впевнені, що хочете вийти без збереження?</div>
+        <button onClick={handleClose}>Повернутись</button>
+        <button onClick={handleSubmit}>Скасувати зміни</button>
       </div>
     ) : null
 }));
@@ -74,8 +76,8 @@ describe('DiscardModalProvider', () => {
       </DiscardModalProvider>
     );
 
-    expect(screen.getByText('Cancel')).toBeInTheDocument();
-    expect(screen.getByText('Confirm')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Повернутись' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Скасувати зміни' })).toBeInTheDocument();
   });
 
   it('should clear navigation state when cancel is clicked', () => {
@@ -87,7 +89,7 @@ describe('DiscardModalProvider', () => {
       </DiscardModalProvider>
     );
 
-    fireEvent.click(screen.getByText('Cancel'));
+    fireEvent.click(screen.getByRole('button', { name: 'Повернутись' }));
 
     expect(setPendingNavigation).toHaveBeenCalledWith(null);
     expect(setDiscardModalOpen).toHaveBeenCalledWith(false);
@@ -102,7 +104,7 @@ describe('DiscardModalProvider', () => {
       </DiscardModalProvider>
     );
 
-    fireEvent.click(screen.getByText('Confirm'));
+    fireEvent.click(screen.getByRole('button', { name: 'Скасувати зміни' }));
 
     expect(pushMock).toHaveBeenCalledWith('/target-page');
     expect(setPendingNavigation).toHaveBeenCalledWith(null);
@@ -118,7 +120,7 @@ describe('DiscardModalProvider', () => {
       </DiscardModalProvider>
     );
 
-    fireEvent.click(screen.getByText('Confirm'));
+    fireEvent.click(screen.getByRole('button', { name: 'Скасувати зміни' }));
 
     expect(backMock).toHaveBeenCalledTimes(1);
     expect(setPendingNavigation).toHaveBeenCalledWith(null);
@@ -134,12 +136,31 @@ describe('DiscardModalProvider', () => {
       </DiscardModalProvider>
     );
 
-    fireEvent.click(screen.getByText('Confirm'));
+    fireEvent.click(screen.getByRole('button', { name: 'Скасувати зміни' }));
 
     expect(pushMock).not.toHaveBeenCalled();
     expect(backMock).not.toHaveBeenCalled();
     expect(setPendingNavigation).not.toHaveBeenCalledWith(null);
     expect(setDiscardModalOpen).not.toHaveBeenCalledWith(false);
-    expect(screen.queryByText('Confirm')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Скасувати зміни' })).not.toBeInTheDocument();
+  });
+
+  it('should use the standard discard changes copy', () => {
+    setupStoreMock('/target-page', true);
+
+    render(
+      <DiscardModalProvider>
+        <div>child</div>
+      </DiscardModalProvider>
+    );
+
+    expect(
+      screen.getByText('Скасувати зміни?')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Усі внесені зміни буде втрачено. Ви впевнені, що хочете вийти без збереження?')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Повернутись' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Скасувати зміни' })).toBeInTheDocument();
   });
 });

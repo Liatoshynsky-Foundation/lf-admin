@@ -5,7 +5,10 @@ import ContactsPage from './page';
 
 const CONTACTS_PAGE_TITLE = 'Контакти';
 
-jest.mock('next/navigation', () => ({ useRouter: jest.fn(() => ({ push: jest.fn() })) }));
+jest.mock('next/navigation', () => ({
+  useRouter: jest.fn(() => ({ push: jest.fn() })),
+  usePathname: jest.fn(() => '/contacts')
+}));
 jest.mock('~/ds-components/collapsible-block/CollapsibleBlock', () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <section>{children}</section>
