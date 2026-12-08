@@ -24,12 +24,15 @@ export const normalizeContactsData = (data: ContactsDataResponse): ContactsData 
 };
 
 export const useContacts = () => {
-  const { data, loading, error } = useGetContactsQuery();
+  const { data, loading, error, refetch } = useGetContactsQuery({
+    notifyOnNetworkStatusChange: true
+  });
   const contacts = useMemo(() => normalizeContactsData(data?.contacts), [data]);
 
   return {
     data: contacts,
     loading,
-    error
+    error,
+    refetch
   };
 };

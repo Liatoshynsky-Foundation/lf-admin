@@ -69,7 +69,8 @@ export const CONTACTS_LOADING = {
 };
 export const CONTACTS_ERROR = {
   title: 'Помилка завантаження контактів',
-  description: 'Не вдалося завантажити контакти.'
+  description: 'Не вдалося завантажити контакти.',
+  retryLabel: 'Спробувати ще раз'
 };
 
 export const INIT_LOCALE: ContactsLocale = 'uk';
