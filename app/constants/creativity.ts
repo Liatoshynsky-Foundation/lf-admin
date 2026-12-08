@@ -49,8 +49,7 @@ export const WORKS_STATUSES = [BaseContentStatuses.Draft, BaseContentStatuses.Pu
 export const WORKS_TABS: ReadonlyArray<WorksTabConfig> = [
   { value: WORKS_TABS_NAMES.ALL, label: 'Всі', href: WORKS_BASE_PATH },
   { value: WORKS_TABS_NAMES.OPUS, label: 'Опуси', href: `${WORKS_BASE_PATH}/op` },
-  { value: WORKS_TABS_NAMES.SINEOP, label: 'Безопусні', href: `${WORKS_BASE_PATH}/sineop` },
-  { value: WORKS_TABS_NAMES.WORKS, label: 'Твори', href: `${WORKS_BASE_PATH}/compositions` }
+  { value: WORKS_TABS_NAMES.SINEOP, label: 'Безопусні', href: `${WORKS_BASE_PATH}/sineop` }
 ];
 
 const WORKS_STATUS_FILTER_OPTIONS: ReadonlyArray<FilterOption> = [
