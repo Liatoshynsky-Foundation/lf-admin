@@ -1,0 +1,13 @@
+query GetFaqItems {
+  faqItems {
+    id
+    question {
+      uk
+      en
+    }
+    answer {
+      uk
+      en
+    }
+  }
+}
