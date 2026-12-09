@@ -22,7 +22,7 @@ export const NAVIGATION_DATA = {
     {
       element: { title: 'Секції сайту', iconSrc: 'siteMap' },
       collapseElements: [
-        { title: 'Часті запитання', href: '', disabled: true },
+        { title: 'Часті запитання', href: '/faq' },
         { title: 'Команда фундації', href: '/foundation-team' },
         { title: 'Контакти', href: '/contacts' },
         { title: 'Реквізити', href: '/requisites'},

@@ -8,3 +8,45 @@ export const FAQ_VALIDATION_MESSAGES = {
   answerTooLong: `Відповідь не може перевищувати ${FAQ_ANSWER_MAX_LENGTH} символів`,
   answerInvalid: 'Некоректний формат відповіді'
 } as const;
+
+export type FaqLocale = 'uk' | 'en';
+
+export const FAQ_PAGE_TITLE = 'Часті запитання';
+
+export const FAQ_BLOCK_DESCRIPTION =
+  'Запис відображається на сайті, коли заповнені запитання й відповідь відповідною мовою.';
+
+export const getFaqRecordTitle = (index: number) => `Запитання ${index + 1}`;
+
+export const FAQ_LOADING = {
+  title: 'Завантаження запитань',
+  description: 'Зачекайте, поки завершиться запит.'
+} as const;
+
+export const FAQ_ERROR = {
+  title: 'Помилка завантаження запитань',
+  description: 'Не вдалося завантажити запитання. Оновіть сторінку, щоб спробувати ще раз.'
+} as const;
+
+export const FAQ_LANGUAGE_GROUPS: ReadonlyArray<{
+  locale: FaqLocale;
+  title: string;
+  questionLabel: string;
+  questionPlaceholder: string;
+  answerLabel: string;
+}> = [
+  {
+    locale: 'uk',
+    title: 'Українська',
+    questionLabel: 'Запитання (українською)',
+    questionPlaceholder: 'Введіть запитання українською',
+    answerLabel: 'Відповідь (українською)'
+  },
+  {
+    locale: 'en',
+    title: 'Англійська',
+    questionLabel: 'Запитання (англійською)',
+    questionPlaceholder: 'Введіть запитання англійською',
+    answerLabel: 'Відповідь (англійською)'
+  }
+];
