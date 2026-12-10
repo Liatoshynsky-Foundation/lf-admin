@@ -19,9 +19,10 @@ describe('useNavigationGuard', () => {
   const setPendingNavigation = jest.fn();
   const setDiscardModalOpen = jest.fn();
 
-  const mockStore = (dirtyPaths: Record<string, boolean> = {}): StoreState =>
+  const mockStore = (dirtyPaths: Record<string, boolean> = {}, isSaving = false): StoreState =>
     ({
       dirtyPaths,
+      isSaving,
       setPendingNavigation,
       setDiscardModalOpen
     }) as unknown as StoreState;
@@ -67,6 +68,41 @@ describe('useNavigationGuard', () => {
     expect(push).not.toHaveBeenCalled();
     expect(setPendingNavigation).toHaveBeenCalledWith('/target');
     expect(setDiscardModalOpen).toHaveBeenCalledWith(true);
+  });
+
+  it('waits for a save before navigating and then evaluates unsaved changes', () => {
+    let store = mockStore({}, true);
+    mockedUseStore.mockImplementation((selector) => selector(store));
+
+    const { result, rerender } = renderHook(() => useNavigationGuard());
+
+    result.current.navigate('/target');
+
+    expect(push).not.toHaveBeenCalled();
+    expect(setDiscardModalOpen).not.toHaveBeenCalled();
+
+    store = mockStore({}, false);
+    rerender();
+
+    expect(push).toHaveBeenCalledWith('/target');
+  });
+
+  it('waits for a save before navigating back', () => {
+    let store = mockStore({}, true);
+    mockedUseStore.mockImplementation((selector) => selector(store));
+
+    const { result, rerender } = renderHook(() => useNavigationGuard());
+
+    result.current.navigateBack();
+
+    expect(back).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+
+    store = mockStore({}, false);
+    rerender();
+
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
   });
 
   it('should not open discard modal when another route is dirty', () => {
