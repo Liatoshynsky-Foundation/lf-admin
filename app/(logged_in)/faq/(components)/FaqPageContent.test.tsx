@@ -15,16 +15,20 @@ import {
   FAQ_SAVING_BUTTON_LABEL
 } from '~/constants/faq';
 import type { FaqRecord } from '~/shared/hooks/use-faq-items/useFaqItems';
+import { useNavigationGuard } from '~/shared/hooks/use-navigation-guard/useNavigationGuard';
 import type { FaqSaveItem } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
+import { useStore } from '~/store';
 
 const mockUseFaqItems = jest.fn();
 const mockSaveFaqItems = jest.fn();
-const mockSetIsSaving = jest.fn();
 const mockToastSuccess = jest.fn();
 const mockToastError = jest.fn();
+const mockRouterPush = jest.fn();
+const mockRouterBack = jest.fn();
 
 jest.mock('next/navigation', () => ({
-  usePathname: () => '/faq'
+  usePathname: () => '/faq',
+  useRouter: () => ({ push: mockRouterPush, back: mockRouterBack })
 }));
 
 jest.mock('~/shared/hooks/use-faq-items/useFaqItems', () => ({
@@ -33,11 +37,6 @@ jest.mock('~/shared/hooks/use-faq-items/useFaqItems', () => ({
 
 jest.mock('~/shared/hooks/use-save-faq-items/useSaveFaqItems', () => ({
   useSaveFaqItems: () => ({ saveFaqItems: mockSaveFaqItems })
-}));
-
-jest.mock('~/store', () => ({
-  useStore: (selector: (state: unknown) => unknown) =>
-    selector({ setIsSaving: mockSetIsSaving })
 }));
 
 jest.mock('react-hot-toast', () => ({
@@ -131,8 +130,24 @@ const records: FaqRecord[] = [
 const mockState = (state: { items: FaqRecord[] | null; loading: boolean }) =>
   mockUseFaqItems.mockReturnValue({ error: undefined, ...state });
 
+const NavigationTrigger = () => {
+  const { navigate } = useNavigationGuard();
+
+  return <button onClick={() => navigate('/target')}>Navigate</button>;
+};
+
 describe('FaqPageContent', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.restoreAllMocks();
+    jest.clearAllMocks();
+    useStore.setState({
+      dirtyPaths: {},
+      isSaving: false,
+      isDiscardModalOpen: false,
+      pendingNavigation: null
+    });
+    jest.spyOn(useStore.getState(), 'setIsSaving');
+  });
 
   it('shows the loading state while the request is pending', () => {
     mockState({ items: null, loading: true });
@@ -271,8 +286,8 @@ describe('FaqPageContent', () => {
 
     await waitFor(() => expect(mockToastSuccess).toHaveBeenCalledWith(FAQ_SAVE_SUCCESS));
     expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled();
-    expect(mockSetIsSaving).toHaveBeenNthCalledWith(1, true);
-    expect(mockSetIsSaving).toHaveBeenLastCalledWith(false);
+    expect(useStore.getState().setIsSaving).toHaveBeenNthCalledWith(1, true);
+    expect(useStore.getState().setIsSaving).toHaveBeenLastCalledWith(false);
   });
 
   it('keeps entered changes after failure and allows retry', async () => {
@@ -294,6 +309,42 @@ describe('FaqPageContent', () => {
     fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
     await waitFor(() => expect(mockSaveFaqItems).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled());
+  });
+
+  it('prompts before deferred navigation when saving fails with unsaved changes', async () => {
+    mockState({ items: [records[0]], loading: false });
+    let rejectSave: (reason?: Error) => void = () => undefined;
+    mockSaveFaqItems.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectSave = reject;
+        })
+    );
+
+    render(
+      <>
+        <FaqPageContent />
+        <NavigationTrigger />
+      </>
+    );
+
+    const question = screen.getByLabelText('Запитання (українською)');
+    fireEvent.change(question, { target: { value: 'Оновлене питання' } });
+    fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
+    fireEvent.click(screen.getByRole('button', { name: 'Navigate' }));
+
+    expect(useStore.getState().isSaving).toBe(true);
+    expect(useStore.getState().isDiscardModalOpen).toBe(false);
+    expect(mockRouterPush).not.toHaveBeenCalled();
+
+    await act(async () => rejectSave(new Error('network error')));
+
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(FAQ_SAVE_ERROR));
+    await waitFor(() => expect(useStore.getState().isDiscardModalOpen).toBe(true));
+    expect(useStore.getState().pendingNavigation).toBe('/target');
+    expect(question).toHaveValue('Оновлене питання');
+    expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeEnabled();
+    expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
   it('does not expose add, delete or reorder actions', () => {

@@ -23,6 +23,7 @@ import { ContentPageLayout } from '~/shared/components/content-page-layout/Conte
 import { EmptyState } from '~/shared/components/empty-state';
 import { useFaqItems } from '~/shared/hooks/use-faq-items/useFaqItems';
 import { type FaqSaveItem, useSaveFaqItems } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
+import { useUnsavedChanges } from '~/shared/hooks/use-unsaved-changes/useUnsavedChanges';
 import { useStore } from '~/store';
 import { zFaqItemsSchema } from '~/validators/faq.schema';
 
@@ -63,6 +64,8 @@ const FaqPageContent = () => {
   }, [items]);
 
   const hasUnsavedChanges = savedItems !== null && !areFaqItemsEqual(formItems, savedItems);
+
+  useUnsavedChanges(hasUnsavedChanges);
 
   if (loading || (items && savedItems === null)) {
     return <EmptyState title={FAQ_LOADING.title} description={FAQ_LOADING.description} dataTestId="faq-loading" />;
