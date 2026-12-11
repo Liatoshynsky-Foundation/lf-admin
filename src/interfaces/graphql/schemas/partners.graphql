@@ -1,0 +1,26 @@
+type PartnerItem {
+  id: ID!
+  logo: String!
+  alt: LocalizedString!
+  url: String!
+}
+
+input PartnerAltInput {
+  uk: String
+  en: String
+}
+
+input PartnerItemInput {
+  id: ID
+  logo: String
+  alt: PartnerAltInput
+  url: String
+}
+
+extend type Query {
+  partnerItems: [PartnerItem!]!
+}
+
+extend type Mutation {
+  updatePartnerItems(items: [PartnerItemInput!]!): [PartnerItem!]!
+}

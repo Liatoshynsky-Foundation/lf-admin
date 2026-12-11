@@ -22,6 +22,8 @@ import { OpusMutation } from './opus/opusMutation';
 import { OpusQuery } from './opus/opusQuery';
 import { PageMutation } from './page/PageMutation';
 import { Query as AdminQuery } from './page/Query';
+import { PartnersMutation } from './partners/partnersMutation';
+import { PartnersQuery } from './partners/partnersQuery';
 import { PaymentDetailsMutation } from './payment-details/paymentDetailsMutation';
 import { PaymentDetailsQuery } from './payment-details/paymentDetailsQuery';
 import { ResearchWorkMutation } from './research-work/researchWorkMutation';
@@ -42,7 +44,8 @@ export const resolvers = {
     ...ContactsMutation,
     ...ResearchWorkMutation,
     ...PaymentDetailsMutation,
-    ...FaqMutation
+    ...FaqMutation,
+    ...PartnersMutation
   },
   Query: {
     ...AdminQuery,
@@ -58,7 +61,8 @@ export const resolvers = {
     ...ContactsQuery,
     ...ResearchWorkQuery,
     ...PaymentDetailsQuery,
-    ...FaqQuery
+    ...FaqQuery,
+    ...PartnersQuery
   },
   Case: {
     ...CaseType

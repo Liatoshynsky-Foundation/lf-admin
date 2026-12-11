@@ -10,6 +10,7 @@ import GenreModel from '~/infrastructure/models/genre.model';
 import NewsModel from '~/infrastructure/models/news.model';
 import OpusModel from '~/infrastructure/models/opus.model';
 import PageModel from '~/infrastructure/models/page.model';
+import PartnersModel from '~/infrastructure/models/partner.model';
 import { RateLimit } from '~/infrastructure/models/rateLimit.model';
 import { AdminRepository } from '~/infrastructure/repositories/adminRepository/adminRepository';
 import { AssetRepository } from '~/infrastructure/repositories/assetRepository/assetRepository';
@@ -20,6 +21,7 @@ import { MediaMentionsRepository } from '~/infrastructure/repositories/mediaMent
 import { NewsRepository } from '~/infrastructure/repositories/newsRepository/newsRepository';
 import { OpusRepository } from '~/infrastructure/repositories/opusRepository/opusRepository';
 import { PageRepository } from '~/infrastructure/repositories/pageRepository/pageRepository';
+import { PartnerRepository } from '~/infrastructure/repositories/partnerRepository/partnerRepository';
 import { RateLimitRepository } from '~/infrastructure/repositories/rateLimitRepository/rateLimitRepository';
 import { RefreshTokenRepository } from '~/infrastructure/repositories/refreshTokenRepository/refreshTokenRepository';
 import CaseModel from '~/src/infrastructure/models/case.model';
@@ -54,6 +56,7 @@ export type RepositoriesModule = {
   researchWorkRepository: ReturnType<typeof ResearchWorkRepository>;
   paymentDetailsRepository: ReturnType<typeof PaymentDetailsRepository>;
   faqRepository: ReturnType<typeof FaqRepository>;
+  partnerRepository: ReturnType<typeof PartnerRepository>;
 };
 
 export const registerRepositories = (container: AwilixContainer) => {
@@ -76,6 +79,7 @@ export const registerRepositories = (container: AwilixContainer) => {
     RateLimitModel: asValue(RateLimit),
     PaymentDetailsModel: asValue(PaymentDetailsModel),
     FaqModel: asValue(FaqModel),
+    PartnersModel: asValue(PartnersModel),
 
     adminRepository: asFunction(AdminRepository).scoped(),
     refreshTokenRepository: asFunction(RefreshTokenRepository).scoped(),
@@ -94,6 +98,7 @@ export const registerRepositories = (container: AwilixContainer) => {
     contactsRepository: asFunction(ContactsRepository).scoped(),
     researchWorkRepository: asFunction(ResearchWorkRepository).scoped(),
     paymentDetailsRepository: asFunction(PaymentDetailsRepository).scoped(),
-    faqRepository: asFunction(FaqRepository).scoped()
+    faqRepository: asFunction(FaqRepository).scoped(),
+    partnerRepository: asFunction(PartnerRepository).scoped()
   });
 };
