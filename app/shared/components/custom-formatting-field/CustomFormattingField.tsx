@@ -29,6 +29,7 @@ export interface Props {
   allowLinks?: boolean;
   allowUnderline?: boolean;
   allowTable?: boolean;
+  debounceChanges?: boolean;
   variant?: 'multiline' | 'singleLine';
 }
 
@@ -106,6 +107,7 @@ export const CustomFormattingField = ({
   allowLinks = true,
   allowUnderline = false,
   allowTable = false,
+  debounceChanges = true,
   variant = 'multiline'
 }: Props) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -155,6 +157,11 @@ export const CustomFormattingField = ({
     immediatelyRender: false,
     onUpdate: ({ editor }) => {
       const json = editor.getJSON();
+      if (!debounceChanges) {
+        onChangeRef.current(json);
+        return;
+      }
+
       pendingUpdateRef.current = json;
 
       if (timeoutRef.current) clearTimeout(timeoutRef.current);

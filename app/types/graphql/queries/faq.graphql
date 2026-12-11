@@ -11,3 +11,17 @@ query GetFaqItems {
     }
   }
 }
+
+mutation UpdateFaqItems($items: [FaqItemInput!]!) {
+  updateFaqItems(items: $items) {
+    id
+    question {
+      uk
+      en
+    }
+    answer {
+      uk
+      en
+    }
+  }
+}

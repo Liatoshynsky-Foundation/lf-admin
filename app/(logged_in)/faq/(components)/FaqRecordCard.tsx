@@ -1,19 +1,20 @@
 import { Box, Typography } from '@mui/material';
 
 import { styles } from './FaqPageContent.styles';
-import { FAQ_LANGUAGE_GROUPS, getFaqRecordTitle } from '~/constants/faq';
+import { FAQ_LANGUAGE_GROUPS, FAQ_QUESTION_MAX_LENGTH, getFaqRecordTitle } from '~/constants/faq';
 import { CustomTextField } from '~/ds-components/text-field/TextField';
+import { getRichTextLength } from '~/lib/utils/getRichTextLength';
 import { CustomFormattingField } from '~/shared/components/custom-formatting-field/CustomFormattingField';
-import type { FaqRecord } from '~/shared/hooks/use-faq-items/useFaqItems';
+import type { FaqSaveItem } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
 
 type FaqRecordCardProps = Readonly<{
-  record: FaqRecord;
+  record: FaqSaveItem;
   index: number;
+  disabled: boolean;
+  onChange: (record: FaqSaveItem) => void;
 }>;
 
-const noop = () => undefined;
-
-export const FaqRecordCard = ({ record, index }: FaqRecordCardProps) => (
+export const FaqRecordCard = ({ record, index, disabled, onChange }: FaqRecordCardProps) => (
   <Box sx={styles.record} data-testid="faq-record">
     <Typography variant="subtitle1" sx={styles.recordTitle}>
       {getFaqRecordTitle(index)}
@@ -28,17 +29,33 @@ export const FaqRecordCard = ({ record, index }: FaqRecordCardProps) => (
             label={questionLabel}
             placeholder={questionPlaceholder}
             value={record.question[locale]}
+            onChange={(event) =>
+              onChange({
+                ...record,
+                question: { ...record.question, [locale]: event.target.value }
+              })
+            }
             multiline
             fullWidth
-            slotProps={{ input: { readOnly: true }, inputLabel: { shrink: true } }}
+            disabled={disabled}
+            slotProps={{
+              htmlInput: { maxLength: FAQ_QUESTION_MAX_LENGTH },
+              inputLabel: { shrink: true }
+            }}
           />
           <CustomFormattingField
             label={answerLabel}
             value={record.answer[locale] ?? undefined}
-            onChange={noop}
-            editable={false}
+            onChange={(value) =>
+              onChange({
+                ...record,
+                answer: { ...record.answer, [locale]: getRichTextLength(value) === 0 ? null : value }
+              })
+            }
+            editable={!disabled}
             allowLinks
             allowUnderline
+            debounceChanges={false}
           />
         </Box>
       ))}

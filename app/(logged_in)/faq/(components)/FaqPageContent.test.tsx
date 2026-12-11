@@ -1,22 +1,65 @@
 import '@testing-library/jest-dom';
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { JSONContent } from '@tiptap/react';
 import type { ReactNode } from 'react';
 
 import FaqPageContent from './FaqPageContent';
-import { FAQ_BLOCK_DESCRIPTION, FAQ_ERROR, FAQ_LOADING, FAQ_PAGE_TITLE } from '~/constants/faq';
+import {
+  FAQ_BLOCK_DESCRIPTION,
+  FAQ_ERROR,
+  FAQ_LOADING,
+  FAQ_PAGE_TITLE,
+  FAQ_SAVE_BUTTON_LABEL,
+  FAQ_SAVE_ERROR,
+  FAQ_SAVE_SUCCESS,
+  FAQ_SAVING_BUTTON_LABEL
+} from '~/constants/faq';
 import type { FaqRecord } from '~/shared/hooks/use-faq-items/useFaqItems';
+import { useNavigationGuard } from '~/shared/hooks/use-navigation-guard/useNavigationGuard';
+import type { FaqSaveItem } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
+import { useStore } from '~/store';
 
 const mockUseFaqItems = jest.fn();
+const mockSaveFaqItems = jest.fn();
+const mockToastSuccess = jest.fn();
+const mockToastError = jest.fn();
+const mockRouterPush = jest.fn();
+const mockRouterBack = jest.fn();
+
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/faq',
+  useRouter: () => ({ push: mockRouterPush, back: mockRouterBack })
+}));
 
 jest.mock('~/shared/hooks/use-faq-items/useFaqItems', () => ({
   useFaqItems: () => mockUseFaqItems()
 }));
 
+jest.mock('~/shared/hooks/use-save-faq-items/useSaveFaqItems', () => ({
+  useSaveFaqItems: () => ({ saveFaqItems: mockSaveFaqItems })
+}));
+
+jest.mock('react-hot-toast', () => ({
+  __esModule: true,
+  default: {
+    success: (...args: unknown[]) => mockToastSuccess(...args),
+    error: (...args: unknown[]) => mockToastError(...args)
+  }
+}));
+
 jest.mock('~/shared/components/content-page-layout/ContentPageLayout', () => ({
-  ContentPageLayout: ({ title, children }: { title: ReactNode; children: ReactNode }) => (
+  ContentPageLayout: ({
+    title,
+    children,
+    rightActions
+  }: {
+    title: ReactNode;
+    children: ReactNode;
+    rightActions: ReactNode;
+  }) => (
     <main>
       {title}
+      {rightActions}
       {children}
     </main>
   )
@@ -31,41 +74,80 @@ jest.mock('~/shared/components/custom-formatting-field/CustomFormattingField', (
   CustomFormattingField: ({
     label,
     value,
-    editable
+    editable,
+    onChange
   }: {
     label: string;
     value?: JSONContent;
     editable?: boolean;
+    onChange: (value: JSONContent) => void;
   }) => (
     <div data-testid="answer-field" data-label={label} data-editable={String(editable)}>
       {JSON.stringify(value ?? null)}
+      <button
+        type="button"
+        aria-label={`edit ${label}`}
+        disabled={!editable}
+        onClick={() => onChange(mockAnswer(`Updated ${label}`))}
+      >
+        Edit
+      </button>
+      <button
+        type="button"
+        aria-label={`clear ${label}`}
+        disabled={!editable}
+        onClick={() => onChange(mockEmptyAnswer())}
+      >
+        Clear
+      </button>
     </div>
   )
 }));
 
-const answer = (text: string): JSONContent => ({
+const mockAnswer = (text: string): JSONContent => ({
   type: 'doc',
   content: [{ type: 'paragraph', content: [{ type: 'text', text }] }]
+});
+
+const mockEmptyAnswer = (): JSONContent => ({
+  type: 'doc',
+  content: [{ type: 'paragraph' }]
 });
 
 const records: FaqRecord[] = [
   {
     id: 'faq-1',
     question: { uk: 'Перше питання', en: 'First question' },
-    answer: { uk: answer('Перша відповідь'), en: answer('First answer') }
+    answer: { uk: mockAnswer('Перша відповідь'), en: mockAnswer('First answer') }
   },
   {
     id: 'faq-2',
     question: { uk: 'Друге питання', en: '' },
-    answer: { uk: answer('Друга відповідь'), en: null }
+    answer: { uk: mockAnswer('Друга відповідь'), en: null }
   }
 ];
 
 const mockState = (state: { items: FaqRecord[] | null; loading: boolean }) =>
   mockUseFaqItems.mockReturnValue({ error: undefined, ...state });
 
+const NavigationTrigger = () => {
+  const { navigate } = useNavigationGuard();
+
+  return <button onClick={() => navigate('/target')}>Navigate</button>;
+};
+
 describe('FaqPageContent', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.restoreAllMocks();
+    jest.clearAllMocks();
+    useStore.setState({
+      dirtyPaths: {},
+      isSaving: false,
+      isDiscardModalOpen: false,
+      pendingNavigation: null
+    });
+    jest.spyOn(useStore.getState(), 'setIsSaving');
+  });
 
   it('shows the loading state while the request is pending', () => {
     mockState({ items: null, loading: true });
@@ -96,6 +178,8 @@ describe('FaqPageContent', () => {
     expect(screen.getByRole('heading', { name: FAQ_PAGE_TITLE })).toBeInTheDocument();
     expect(screen.getByText(FAQ_BLOCK_DESCRIPTION)).toBeInTheDocument();
     expect(screen.getByTestId('faq-list')).toBeEmptyDOMElement();
+    expect(screen.queryByRole('button', { name: 'Додати запитання' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled();
   });
 
   it('shows the records in their saved order', () => {
@@ -131,7 +215,7 @@ describe('FaqPageContent', () => {
     expect(within(enGroup).getByTestId('answer-field')).toHaveTextContent('First answer');
   });
 
-  it('shows the fields as read-only and keeps empty fields empty with a placeholder', () => {
+  it('shows editable fields and keeps empty fields empty with a placeholder', () => {
     mockState({ items: [records[1]], loading: false });
 
     render(<FaqPageContent />);
@@ -140,7 +224,152 @@ describe('FaqPageContent', () => {
 
     expect(enQuestion).toHaveValue('');
     expect(enQuestion).toHaveAttribute('placeholder', 'Введіть запитання англійською');
-    expect(enQuestion).toHaveAttribute('readonly');
-    screen.getAllByTestId('answer-field').forEach((field) => expect(field).toHaveAttribute('data-editable', 'false'));
+    expect(enQuestion).not.toHaveAttribute('readonly');
+    screen.getAllByTestId('answer-field').forEach((field) => expect(field).toHaveAttribute('data-editable', 'true'));
+  });
+
+  it('enables save only after a change and disables it again when the form is reverted', () => {
+    mockState({ items: [records[0]], loading: false });
+
+    render(<FaqPageContent />);
+
+    const saveButton = screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL });
+    const question = screen.getByLabelText('Запитання (українською)');
+
+    expect(saveButton).toBeDisabled();
+    fireEvent.change(question, { target: { value: 'Змінене питання' } });
+    expect(saveButton).toBeEnabled();
+
+    fireEvent.change(question, { target: { value: 'Перше питання' } });
+    expect(saveButton).toBeDisabled();
+  });
+
+  it('saves all edited fields and adopts the response as the new baseline', async () => {
+    mockState({ items: records, loading: false });
+    const updatedItems = [
+      {
+        ...records[0],
+        question: { ...records[0].question, uk: 'Оновлене питання' },
+        answer: { ...records[0].answer, uk: mockAnswer('Оновлена відповідь') }
+      },
+      records[1]
+    ];
+    let finishSave: (items: FaqSaveItem[]) => void = () => undefined;
+    mockSaveFaqItems.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishSave = resolve;
+        })
+    );
+
+    render(<FaqPageContent />);
+
+    const firstRecord = within(screen.getAllByTestId('faq-record')[0]);
+    fireEvent.change(firstRecord.getByLabelText('Запитання (українською)'), {
+      target: { value: 'Оновлене питання' }
+    });
+    fireEvent.click(firstRecord.getByRole('button', { name: 'edit Відповідь (українською)' }));
+    fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
+
+    expect(mockSaveFaqItems).toHaveBeenCalledWith([
+      {
+        ...records[0],
+        question: { ...records[0].question, uk: 'Оновлене питання' },
+        answer: { ...records[0].answer, uk: mockAnswer('Updated Відповідь (українською)') }
+      },
+      records[1]
+    ]);
+    expect(screen.getByRole('button', { name: FAQ_SAVING_BUTTON_LABEL })).toBeDisabled();
+    expect(firstRecord.getByLabelText('Запитання (українською)')).toBeDisabled();
+
+    await act(async () => finishSave(updatedItems));
+
+    await waitFor(() => expect(mockToastSuccess).toHaveBeenCalledWith(FAQ_SAVE_SUCCESS));
+    expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled();
+    expect(useStore.getState().setIsSaving).toHaveBeenNthCalledWith(1, true);
+    expect(useStore.getState().setIsSaving).toHaveBeenLastCalledWith(false);
+  });
+
+  it('keeps entered changes after failure and allows retry', async () => {
+    mockState({ items: [records[0]], loading: false });
+    mockSaveFaqItems
+      .mockRejectedValueOnce(new Error('network error'))
+      .mockResolvedValueOnce([{ ...records[0], question: { ...records[0].question, uk: 'Оновлене питання' } }]);
+
+    render(<FaqPageContent />);
+
+    const question = screen.getByLabelText('Запитання (українською)');
+    fireEvent.change(question, { target: { value: 'Оновлене питання' } });
+    fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
+
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(FAQ_SAVE_ERROR));
+    expect(question).toHaveValue('Оновлене питання');
+    expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
+    await waitFor(() => expect(mockSaveFaqItems).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled());
+  });
+
+  it('prompts before deferred navigation when saving fails with unsaved changes', async () => {
+    mockState({ items: [records[0]], loading: false });
+    let rejectSave: (reason?: Error) => void = () => undefined;
+    mockSaveFaqItems.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectSave = reject;
+        })
+    );
+
+    render(
+      <>
+        <FaqPageContent />
+        <NavigationTrigger />
+      </>
+    );
+
+    const question = screen.getByLabelText('Запитання (українською)');
+    fireEvent.change(question, { target: { value: 'Оновлене питання' } });
+    fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
+    fireEvent.click(screen.getByRole('button', { name: 'Navigate' }));
+
+    expect(useStore.getState().isSaving).toBe(true);
+    expect(useStore.getState().isDiscardModalOpen).toBe(false);
+    expect(mockRouterPush).not.toHaveBeenCalled();
+
+    await act(async () => rejectSave(new Error('network error')));
+
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(FAQ_SAVE_ERROR));
+    await waitFor(() => expect(useStore.getState().isDiscardModalOpen).toBe(true));
+    expect(useStore.getState().pendingNavigation).toBe('/target');
+    expect(question).toHaveValue('Оновлене питання');
+    expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeEnabled();
+    expect(mockRouterPush).not.toHaveBeenCalled();
+  });
+
+  it('does not expose add, delete or reorder actions', () => {
+    mockState({ items: records, loading: false });
+
+    render(<FaqPageContent />);
+
+    expect(screen.queryByRole('button', { name: 'Додати запитання' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Видалити запитання/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Перемістити запитання/ })).not.toBeInTheDocument();
+  });
+
+  it('clearing an initially empty answer reverts the form to the saved state', () => {
+    mockState({ items: [records[1]], loading: false });
+
+    render(<FaqPageContent />);
+
+    const saveButton = screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL });
+    const englishAnswer = within(screen.getByTestId('faq-record-en')).getByTestId('answer-field');
+
+    expect(saveButton).toBeDisabled();
+    fireEvent.click(within(englishAnswer).getByRole('button', { name: 'edit Відповідь (англійською)' }));
+    expect(saveButton).toBeEnabled();
+
+    fireEvent.click(within(englishAnswer).getByRole('button', { name: 'clear Відповідь (англійською)' }));
+    expect(saveButton).toBeDisabled();
   });
 });
