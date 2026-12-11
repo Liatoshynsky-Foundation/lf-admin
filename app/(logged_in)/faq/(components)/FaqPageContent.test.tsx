@@ -5,9 +5,12 @@ import type { ReactNode } from 'react';
 
 import FaqPageContent from './FaqPageContent';
 import {
+  FAQ_ADD_BUTTON_LABEL,
   FAQ_BLOCK_DESCRIPTION,
   FAQ_ERROR,
+  FAQ_ITEMS_LIMIT_MESSAGE,
   FAQ_LOADING,
+  FAQ_MAX_ITEMS,
   FAQ_PAGE_TITLE,
   FAQ_SAVE_BUTTON_LABEL,
   FAQ_SAVE_ERROR,
@@ -25,6 +28,11 @@ const mockToastSuccess = jest.fn();
 const mockToastError = jest.fn();
 const mockRouterPush = jest.fn();
 const mockRouterBack = jest.fn();
+
+jest.mock('~/public/icons/plus.svg', () => ({
+  __esModule: true,
+  default: () => <svg data-testid="plus-icon" />
+}));
 
 jest.mock('next/navigation', () => ({
   usePathname: () => '/faq',
@@ -178,7 +186,7 @@ describe('FaqPageContent', () => {
     expect(screen.getByRole('heading', { name: FAQ_PAGE_TITLE })).toBeInTheDocument();
     expect(screen.getByText(FAQ_BLOCK_DESCRIPTION)).toBeInTheDocument();
     expect(screen.getByTestId('faq-list')).toBeEmptyDOMElement();
-    expect(screen.queryByRole('button', { name: 'Додати запитання' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: FAQ_ADD_BUTTON_LABEL })).toBeEnabled();
     expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled();
   });
 
@@ -347,12 +355,11 @@ describe('FaqPageContent', () => {
     expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
-  it('does not expose add, delete or reorder actions', () => {
+  it('does not expose delete or reorder actions', () => {
     mockState({ items: records, loading: false });
 
     render(<FaqPageContent />);
 
-    expect(screen.queryByRole('button', { name: 'Додати запитання' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Видалити запитання/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Перемістити запитання/ })).not.toBeInTheDocument();
   });
@@ -371,5 +378,82 @@ describe('FaqPageContent', () => {
 
     fireEvent.click(within(englishAnswer).getByRole('button', { name: 'clear Відповідь (англійською)' }));
     expect(saveButton).toBeDisabled();
+  });
+
+  describe('adding records', () => {
+    const createRecords = (count: number): FaqRecord[] =>
+      Array.from({ length: count }, (_, index) => ({
+        id: `faq-${index}`,
+        question: { uk: `Питання ${index}`, en: '' },
+        answer: { uk: null, en: null }
+      }));
+
+    it('appends one empty record at the bottom and keeps existing content', () => {
+      mockState({ items: records, loading: false });
+
+      render(<FaqPageContent />);
+
+      fireEvent.click(screen.getByRole('button', { name: FAQ_ADD_BUTTON_LABEL }));
+
+      const renderedRecords = screen.getAllByTestId('faq-record');
+      expect(renderedRecords).toHaveLength(3);
+      expect(within(renderedRecords[0]).getByDisplayValue('Перше питання')).toBeInTheDocument();
+      expect(within(renderedRecords[1]).getByDisplayValue('Друге питання')).toBeInTheDocument();
+
+      const newRecord = within(renderedRecords[2]);
+      expect(newRecord.getByText('Запитання 3')).toBeInTheDocument();
+      expect(newRecord.getByLabelText('Запитання (українською)')).toHaveValue('');
+      expect(newRecord.getByLabelText('Запитання (англійською)')).toHaveValue('');
+      newRecord.getAllByTestId('answer-field').forEach((field) => expect(field).toHaveTextContent('null'));
+    });
+
+    it('appends one record per click and marks the section as unsaved', () => {
+      mockState({ items: [], loading: false });
+
+      render(<FaqPageContent />);
+
+      const addButton = screen.getByRole('button', { name: FAQ_ADD_BUTTON_LABEL });
+      fireEvent.click(addButton);
+      fireEvent.click(addButton);
+
+      expect(screen.getAllByTestId('faq-record')).toHaveLength(2);
+      expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeEnabled();
+      expect(useStore.getState().dirtyPaths['/faq']).toBe(true);
+    });
+
+    it('saves a new record only with the section', async () => {
+      mockState({ items: [], loading: false });
+      mockSaveFaqItems.mockResolvedValue([
+        { id: 'faq-new', question: { uk: 'Нове питання', en: '' }, answer: { uk: null, en: null } }
+      ]);
+
+      render(<FaqPageContent />);
+
+      fireEvent.click(screen.getByRole('button', { name: FAQ_ADD_BUTTON_LABEL }));
+      expect(mockSaveFaqItems).not.toHaveBeenCalled();
+
+      fireEvent.change(screen.getByLabelText('Запитання (українською)'), { target: { value: 'Нове питання' } });
+      fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
+
+      expect(mockSaveFaqItems).toHaveBeenCalledWith([
+        { question: { uk: 'Нове питання', en: '' }, answer: { uk: null, en: null } }
+      ]);
+      await waitFor(() => expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled());
+    });
+
+    it('disables adding and shows the limit message at the maximum number of records', () => {
+      mockState({ items: createRecords(FAQ_MAX_ITEMS - 1), loading: false });
+
+      render(<FaqPageContent />);
+
+      const addButton = screen.getByRole('button', { name: FAQ_ADD_BUTTON_LABEL });
+      expect(screen.queryByText(FAQ_ITEMS_LIMIT_MESSAGE)).not.toBeInTheDocument();
+
+      fireEvent.click(addButton);
+
+      expect(screen.getAllByTestId('faq-record')).toHaveLength(FAQ_MAX_ITEMS);
+      expect(addButton).toBeDisabled();
+      expect(screen.getByText(FAQ_ITEMS_LIMIT_MESSAGE)).toBeInTheDocument();
+    });
   });
 });
