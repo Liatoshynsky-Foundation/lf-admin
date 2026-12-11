@@ -11,8 +11,10 @@ import {
   FAQ_ERROR,
   FAQ_LOADING,
   FAQ_PAGE_TITLE,
+  FAQ_SAVE_BUTTON_LABEL,
   FAQ_SAVE_ERROR,
   FAQ_SAVE_SUCCESS,
+  FAQ_SAVING_BUTTON_LABEL,
   FAQ_VALIDATION_MESSAGES
 } from '~/constants/faq';
 import Button from '~/ds-components/button/Button';
@@ -114,7 +116,7 @@ const FaqPageContent = () => {
           onClick={() => void handleSave()}
           disabled={!hasUnsavedChanges || saving}
         >
-          {saving ? 'Збереження…' : 'Зберегти зміни'}
+          {saving ? FAQ_SAVING_BUTTON_LABEL : FAQ_SAVE_BUTTON_LABEL}
         </Button>
       }
     >

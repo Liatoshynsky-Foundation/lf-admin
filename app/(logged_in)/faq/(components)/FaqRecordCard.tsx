@@ -3,6 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { styles } from './FaqPageContent.styles';
 import { FAQ_LANGUAGE_GROUPS, FAQ_QUESTION_MAX_LENGTH, getFaqRecordTitle } from '~/constants/faq';
 import { CustomTextField } from '~/ds-components/text-field/TextField';
+import { getRichTextLength } from '~/lib/utils/getRichTextLength';
 import { CustomFormattingField } from '~/shared/components/custom-formatting-field/CustomFormattingField';
 import type { FaqSaveItem } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
 
@@ -48,7 +49,7 @@ export const FaqRecordCard = ({ record, index, disabled, onChange }: FaqRecordCa
             onChange={(value) =>
               onChange({
                 ...record,
-                answer: { ...record.answer, [locale]: value }
+                answer: { ...record.answer, [locale]: getRichTextLength(value) === 0 ? null : value }
               })
             }
             editable={!disabled}

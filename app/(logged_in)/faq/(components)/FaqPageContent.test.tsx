@@ -9,8 +9,10 @@ import {
   FAQ_ERROR,
   FAQ_LOADING,
   FAQ_PAGE_TITLE,
+  FAQ_SAVE_BUTTON_LABEL,
   FAQ_SAVE_ERROR,
-  FAQ_SAVE_SUCCESS
+  FAQ_SAVE_SUCCESS,
+  FAQ_SAVING_BUTTON_LABEL
 } from '~/constants/faq';
 import type { FaqRecord } from '~/shared/hooks/use-faq-items/useFaqItems';
 import type { FaqSaveItem } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
@@ -91,6 +93,14 @@ jest.mock('~/shared/components/custom-formatting-field/CustomFormattingField', (
       >
         Edit
       </button>
+      <button
+        type="button"
+        aria-label={`clear ${label}`}
+        disabled={!editable}
+        onClick={() => onChange(mockEmptyAnswer())}
+      >
+        Clear
+      </button>
     </div>
   )
 }));
@@ -98,6 +108,11 @@ jest.mock('~/shared/components/custom-formatting-field/CustomFormattingField', (
 const mockAnswer = (text: string): JSONContent => ({
   type: 'doc',
   content: [{ type: 'paragraph', content: [{ type: 'text', text }] }]
+});
+
+const mockEmptyAnswer = (): JSONContent => ({
+  type: 'doc',
+  content: [{ type: 'paragraph' }]
 });
 
 const records: FaqRecord[] = [
@@ -149,7 +164,7 @@ describe('FaqPageContent', () => {
     expect(screen.getByText(FAQ_BLOCK_DESCRIPTION)).toBeInTheDocument();
     expect(screen.getByTestId('faq-list')).toBeEmptyDOMElement();
     expect(screen.queryByRole('button', { name: 'Додати запитання' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Зберегти зміни' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled();
   });
 
   it('shows the records in their saved order', () => {
@@ -203,7 +218,7 @@ describe('FaqPageContent', () => {
 
     render(<FaqPageContent />);
 
-    const saveButton = screen.getByRole('button', { name: 'Зберегти зміни' });
+    const saveButton = screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL });
     const question = screen.getByLabelText('Запитання (українською)');
 
     expect(saveButton).toBeDisabled();
@@ -239,7 +254,7 @@ describe('FaqPageContent', () => {
       target: { value: 'Оновлене питання' }
     });
     fireEvent.click(firstRecord.getByRole('button', { name: 'edit Відповідь (українською)' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' }));
+    fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
 
     expect(mockSaveFaqItems).toHaveBeenCalledWith([
       {
@@ -249,13 +264,13 @@ describe('FaqPageContent', () => {
       },
       records[1]
     ]);
-    expect(screen.getByRole('button', { name: 'Збереження…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: FAQ_SAVING_BUTTON_LABEL })).toBeDisabled();
     expect(firstRecord.getByLabelText('Запитання (українською)')).toBeDisabled();
 
     await act(async () => finishSave(updatedItems));
 
     await waitFor(() => expect(mockToastSuccess).toHaveBeenCalledWith(FAQ_SAVE_SUCCESS));
-    expect(screen.getByRole('button', { name: 'Зберегти зміни' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled();
     expect(mockSetIsSaving).toHaveBeenNthCalledWith(1, true);
     expect(mockSetIsSaving).toHaveBeenLastCalledWith(false);
   });
@@ -270,15 +285,15 @@ describe('FaqPageContent', () => {
 
     const question = screen.getByLabelText('Запитання (українською)');
     fireEvent.change(question, { target: { value: 'Оновлене питання' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' }));
+    fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
 
     await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(FAQ_SAVE_ERROR));
     expect(question).toHaveValue('Оновлене питання');
-    expect(screen.getByRole('button', { name: 'Зберегти зміни' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeEnabled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' }));
+    fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
     await waitFor(() => expect(mockSaveFaqItems).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Зберегти зміни' })).toBeDisabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled());
   });
 
   it('does not expose add, delete or reorder actions', () => {
@@ -289,5 +304,21 @@ describe('FaqPageContent', () => {
     expect(screen.queryByRole('button', { name: 'Додати запитання' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Видалити запитання/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Перемістити запитання/ })).not.toBeInTheDocument();
+  });
+
+  it('clearing an initially empty answer reverts the form to the saved state', () => {
+    mockState({ items: [records[1]], loading: false });
+
+    render(<FaqPageContent />);
+
+    const saveButton = screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL });
+    const englishAnswer = within(screen.getByTestId('faq-record-en')).getByTestId('answer-field');
+
+    expect(saveButton).toBeDisabled();
+    fireEvent.click(within(englishAnswer).getByRole('button', { name: 'edit Відповідь (англійською)' }));
+    expect(saveButton).toBeEnabled();
+
+    fireEvent.click(within(englishAnswer).getByRole('button', { name: 'clear Відповідь (англійською)' }));
+    expect(saveButton).toBeDisabled();
   });
 });
