@@ -222,7 +222,7 @@ const mockUseArchiveFiltering = jest.fn();
 
 jest.mock('../(hooks)/useArchiveFiltering', () => ({
   __esModule: true,
-  useArchiveFiltering: () => mockUseArchiveFiltering()
+  useArchiveFiltering: (...args: unknown[]) => mockUseArchiveFiltering(...args)
 }));
 
 jest.mock('./ArchiveCreateAction', () => ({
@@ -308,7 +308,10 @@ describe('ArchivePageContent', () => {
 
     ARCHIVE_TABS.forEach((tab) => {
       expect(within(tabsContainer).getByText(tab.label)).toBeInTheDocument();
-      expect(within(tabsContainer).getByText(tab.label)).toHaveAttribute('href', tab.href);
+      const tabLink = within(tabsContainer).getByText(tab.label);
+      const href = tabLink.getAttribute('href');
+      expect(href).toBeTruthy();
+      expect(new URL(href!, 'http://localhost').searchParams.get('search')).toBe('C Fund');
     });
 
     const toolbar = screen.getByTestId('archive-control-panel');
@@ -319,6 +322,14 @@ describe('ArchivePageContent', () => {
 
     const statusDropdown = within(toolbar).getByTestId('status-dropdown');
     expect(statusDropdown).toHaveTextContent('Status Label');
+  });
+
+  it('should initialize archive filtering from the search query parameter', () => {
+    mockUseSearchParams.mockReturnValue(new URLSearchParams('search=архів'));
+
+    render(<ArchivePageContent activeTab="funds" />);
+
+    expect(mockUseArchiveFiltering).toHaveBeenCalledWith('архів');
   });
 
   it('should call usePaginatedFunds and useAllCases with undefined search/statuses when no filters are active', () => {

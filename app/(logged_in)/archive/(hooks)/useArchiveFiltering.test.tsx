@@ -41,6 +41,14 @@ describe('useArchiveFiltering', () => {
 
     expect(result.current.searchProps.search).toBe(expectedNewSearchValue);
   });
+
+  it('should initialize the search and applied value from the query parameter', () => {
+    const { result } = renderHook(() => useArchiveFiltering('  архів  '));
+
+    expect(result.current.searchProps.search).toBe('  архів  ');
+    expect(result.current.appliedSearch).toBe('архів');
+  });
+
   it('should update the status filters if onChange is called', ()=>{
     const { result } = renderHook(() => useArchiveFiltering());
     const expectedNewValue = ['published'];

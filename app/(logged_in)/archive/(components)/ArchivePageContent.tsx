@@ -258,7 +258,8 @@ const getVisibleCases = ({
 };
 
 export const ArchivePageContent = ({ activeTab }: ArchivePageContentProps) => {
-  const { searchProps, statusFilterProps, appliedSearch } = useArchiveFiltering();
+  const searchParams = useSearchParams();
+  const { searchProps, statusFilterProps, appliedSearch } = useArchiveFiltering(searchParams.get('search') ?? '');
   const [page, setPage] = useState(1);
   const [knownFundPageCount, setKnownFundPageCount] = useState(0);
   const [knownFundTotal, setKnownFundTotal] = useState(0);
@@ -270,8 +271,16 @@ export const ArchivePageContent = ({ activeTab }: ArchivePageContentProps) => {
   const checkFundPublishWarning = useFundPublishWarning();
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const sharedCaseId = searchParams.get('caseId');
+  const archiveTabs = ARCHIVE_TABS.map((tab) => {
+    const params = new URLSearchParams();
+    if (searchProps.search) {
+      params.set('search', searchProps.search);
+    }
+
+    const query = params.toString();
+    return { ...tab, href: query ? `${tab.href}?${query}` : tab.href };
+  });
 
   const filterValues = statusFilterProps.value;
   const isAllStatus = filterValues.length === 0;
@@ -610,7 +619,7 @@ export const ArchivePageContent = ({ activeTab }: ArchivePageContentProps) => {
       <PageHeader
         title={ARCHIVE_PAGE_TITLE}
         activeTab={activeTab}
-        tabs={ARCHIVE_TABS}
+        tabs={archiveTabs}
         action={<ArchiveCreateAction />}
       />
       <SearchStatusToolbar
