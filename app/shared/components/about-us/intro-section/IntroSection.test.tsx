@@ -78,13 +78,13 @@ jest.mock('../liatoshynsky-office/quote-block/QuoteBlock', () => ({
       <span data-testid="quote-description-json">{JSON.stringify(description)}</span>
       <button
         data-testid="trigger-quote-title-change"
-        onClick={() => onTitleChange(createDocNode('Updated Author Text'))}
+        onClick={() => onTitleChange(createDocNode('Updated Quote Text'))}
       >
         Change Quote Title
       </button>
       <button
         data-testid="trigger-quote-description-change"
-        onClick={() => onDescriptionChange(createDocNode('Updated Quote Text'))}
+        onClick={() => onDescriptionChange(createDocNode('Updated Author Text'))}
       >
         Change Quote Description
       </button>
@@ -142,8 +142,8 @@ describe('IntroSection', () => {
     expect(screen.getByText('Initial Title')).toBeInTheDocument();
     expect(screen.getByTestId(`textfield-json-${titles.page}`)).toHaveTextContent(JSON.stringify(mockNodes.title));
     expect(screen.getByTestId(`textfield-json-${titles.caption}`)).toHaveTextContent(JSON.stringify(mockNodes.caption));
-    expect(screen.getByTestId('quote-title-json')).toHaveTextContent(JSON.stringify(mockNodes.author));
-    expect(screen.getByTestId('quote-description-json')).toHaveTextContent(JSON.stringify(mockNodes.quote));
+    expect(screen.getByTestId('quote-title-json')).toHaveTextContent(JSON.stringify(mockNodes.quote));
+    expect(screen.getByTestId('quote-description-json')).toHaveTextContent(JSON.stringify(mockNodes.author));
   });
 
   it('should pass correct props to ImagePreviewBlock', () => {
@@ -190,13 +190,13 @@ describe('IntroSection', () => {
     ],
     [
       'quote block author payload modifications',
-      'trigger-quote-title-change',
+      'trigger-quote-description-change',
       'quote',
       { source: expect.objectContaining({ uk: createDocNode('Updated Author Text') }) }
     ],
     [
       'quote block descriptive body alterations',
-      'trigger-quote-description-change',
+      'trigger-quote-title-change',
       'quote',
       { text: expect.objectContaining({ uk: createDocNode('Updated Quote Text') }) }
     ]

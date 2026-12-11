@@ -38,17 +38,17 @@ export const TitleWithQuote = () => {
 
       <Box sx={styles.quoteWrapper}>
         <QuoteBlock
-          title={block.sourceText[currentLocale]}
-          description={block.quoteText[currentLocale]}
+          title={block.quoteText[currentLocale]}
+          description={block.sourceText[currentLocale]}
           onTitleChange={(val) =>
-            setField(pageId, blockId, 'sourceText', {
-              ...block.sourceText,
+            setField(pageId, blockId, 'quoteText', {
+              ...block.quoteText,
               [currentLocale]: val
             })
           }
           onDescriptionChange={(val) =>
-            setField(pageId, blockId, 'quoteText', {
-              ...block.quoteText,
+            setField(pageId, blockId, 'sourceText', {
+              ...block.sourceText,
               [currentLocale]: val
             })
           }
