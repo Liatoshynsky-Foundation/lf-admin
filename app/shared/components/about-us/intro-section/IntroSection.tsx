@@ -90,18 +90,18 @@ export const IntroSection = () => {
 
       <Box sx={styles.quoteWrapper}>
         <QuoteBlock
-          title={block.quote.source[currentLocale]}
-          description={block.quote.text[currentLocale]}
+          title={block.quote.text[currentLocale]}
+          description={block.quote.source[currentLocale]}
           onTitleChange={(val) =>
             setField(pageId, blockId, 'quote', {
-              source: { ...block?.quote?.source, [currentLocale]: val },
-              text: block.quote.text
+              source: block.quote.source,
+              text: { ...block.quote.text, [currentLocale]: val }
             })
           }
           onDescriptionChange={(val) =>
             setField(pageId, blockId, 'quote', {
-              source: block.quote.source,
-              text: { ...block.quote.text, [currentLocale]: val }
+              source: { ...block.quote.source, [currentLocale]: val },
+              text: block.quote.text
             })
           }
         />
