@@ -5,15 +5,15 @@ import { SearchProps } from '~/shared/components/search/Search';
 import { FilterSelectProps } from '~/shared/components/selector/FilterSelect';
 import { useDebounce } from '~/shared/hooks/use-debounce/useDebounce';
 
-export const useArchiveFiltering = (): {
+export const useArchiveFiltering = (initialSearch = ''): {
   activeStatusFilters: string[];
   searchProps: SearchProps;
   appliedSearch: string;
   statusFilterProps: Omit<FilterSelectProps, 'value'> & { value: string[] };
 } => {
-  const [search, setSearch] = useState<string>('');
+  const [search, setSearch] = useState<string>(initialSearch);
   const debouncedSearch = useDebounce(search.trim(), 300);
-  const [appliedSearch, setAppliedSearch] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState(initialSearch.trim());
   const [statusFilters, setStatusFilters] = useState<string[]>([]);
 
   useEffect(() => {
