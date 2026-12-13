@@ -44,9 +44,9 @@ interface MockQuoteBlockProps {
 jest.mock('~/shared/components/about-us/liatoshynsky-office/quote-block/QuoteBlock', () => ({
   QuoteBlock: ({ title, description, onTitleChange, onDescriptionChange }: MockQuoteBlockProps) => (
     <div data-testid="quote-block">
-      <input data-testid="source-input" value={title || ''} onChange={(e) => onTitleChange(e.target.value)} />
+      <input data-testid="quote-input" value={title || ''} onChange={(e) => onTitleChange(e.target.value)} />
       <input
-        data-testid="quote-input"
+        data-testid="source-input"
         value={description || ''}
         onChange={(e) => onDescriptionChange(e.target.value)}
       />
@@ -106,6 +106,14 @@ describe('TitleWithQuote Component', () => {
       uk: 'Нове джерело',
       en: 'Initial Source'
     });
+  });
+
+  it('should show the quote in «Головна цитата» and the source in «Підпис до цитати»', () => {
+    mockUsePageBlock.mockReturnValue({ block: mockBlockData });
+    render(<TitleWithQuote />);
+
+    expect(screen.getByTestId('quote-input')).toHaveValue('Початкова цитата');
+    expect(screen.getByTestId('source-input')).toHaveValue('Початкове джерело');
   });
 
   it('should call setField when quote text description is changed', () => {
