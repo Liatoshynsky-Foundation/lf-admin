@@ -7,6 +7,7 @@ import Link from '@tiptap/extension-link';
 import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
 import Underline from '@tiptap/extension-underline';
+import { CharacterCount } from '@tiptap/extensions';
 import { Editor, EditorContent, JSONContent, useEditor } from '@tiptap/react';
 // @ts-expect-error - Skip legacy node10 resolution checks for this specific modern subpath
 import { BubbleMenu } from '@tiptap/react/menus';
@@ -31,6 +32,7 @@ export interface Props {
   allowTable?: boolean;
   debounceChanges?: boolean;
   variant?: 'multiline' | 'singleLine';
+  maxLength?: number;
 }
 
 const FormattingDoc = Document.extend({
@@ -108,7 +110,8 @@ export const CustomFormattingField = ({
   allowUnderline = false,
   allowTable = false,
   debounceChanges = true,
-  variant = 'multiline'
+  variant = 'multiline',
+  maxLength
 }: Props) => {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -150,7 +153,8 @@ export const CustomFormattingField = ({
           })
         ]
         : []),
-      ...(allowTable ? requisitesTableExtensions : [])
+      ...(allowTable ? requisitesTableExtensions : []),
+      ...(maxLength ? [CharacterCount.configure({ limit: maxLength })] : [])
     ],
     content: value,
     editable,

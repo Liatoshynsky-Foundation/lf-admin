@@ -41,5 +41,11 @@ export const styles = {
   },
   languageTitle: {
     fontWeight: 600
+  },
+  charCounter: {
+    display: 'block',
+    textAlign: 'right',
+    mt: '4px',
+    color: 'text.secondary'
   }
 };

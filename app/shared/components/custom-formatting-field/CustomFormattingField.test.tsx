@@ -6,7 +6,7 @@ import { CustomFormattingField } from './CustomFormattingField';
 
 type EditorConfig = {
   content: JSONContent;
-  extensions: Array<{ name?: string; config?: { content?: string } }>;
+  extensions: Array<{ name?: string; config?: { content?: string }; options?: { limit?: number | null } }>;
   onUpdate: (props: { editor: Editor }) => void;
   onFocus: () => void;
   onBlur: () => void;
@@ -108,6 +108,20 @@ describe('CustomFormattingField', () => {
 
     expect(extensionNames).toEqual(expect.arrayContaining(['table', 'tableRow', 'tableHeader', 'tableCell']));
     expect(documentExtension?.config?.content).toBe('(paragraph | table)+');
+  });
+
+  it('does not limit the text length by default', () => {
+    render(<CustomFormattingField onChange={mockOnChange} />);
+
+    expect(mockEditorConfig.extensions.some((extension) => extension.name === 'characterCount')).toBe(false);
+  });
+
+  it('limits the text length when maxLength is set', () => {
+    render(<CustomFormattingField onChange={mockOnChange} maxLength={500} />);
+
+    const characterCount = mockEditorConfig.extensions.find((extension) => extension.name === 'characterCount');
+
+    expect(characterCount?.options?.limit).toBe(500);
   });
 
   it('allows multiple paragraphs in the document schema', () => {
