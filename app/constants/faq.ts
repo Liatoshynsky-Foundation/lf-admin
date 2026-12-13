@@ -14,6 +14,8 @@ export type FaqLocale = 'uk' | 'en';
 export const FAQ_PAGE_TITLE = 'Часті запитання';
 export const FAQ_SAVE_BUTTON_LABEL = 'Зберегти зміни';
 export const FAQ_SAVING_BUTTON_LABEL = 'Збереження…';
+export const FAQ_ADD_BUTTON_LABEL = 'Додати запитання';
+export const FAQ_ITEMS_LIMIT_MESSAGE = `Можна додати не більше ${FAQ_MAX_ITEMS} запитань. Щоб додати нове, видаліть одне з наявних.`;
 export const FAQ_SAVE_SUCCESS = 'Зміни збережено.';
 export const FAQ_SAVE_ERROR = 'Не вдалося зберегти зміни. Спробуйте ще раз.';
 

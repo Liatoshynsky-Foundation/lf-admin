@@ -8,6 +8,14 @@ export const styles = {
     flexDirection: 'column',
     gap: '24px'
   },
+  addAction: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: '8px',
+    mt: '24px'
+  },
   record: {
     display: 'flex',
     flexDirection: 'column',

@@ -7,9 +7,12 @@ import toast from 'react-hot-toast';
 import { styles } from './FaqPageContent.styles';
 import { FaqRecordCard } from './FaqRecordCard';
 import {
+  FAQ_ADD_BUTTON_LABEL,
   FAQ_BLOCK_DESCRIPTION,
   FAQ_ERROR,
+  FAQ_ITEMS_LIMIT_MESSAGE,
   FAQ_LOADING,
+  FAQ_MAX_ITEMS,
   FAQ_PAGE_TITLE,
   FAQ_SAVE_BUTTON_LABEL,
   FAQ_SAVE_ERROR,
@@ -19,6 +22,7 @@ import {
 } from '~/constants/faq';
 import Button from '~/ds-components/button/Button';
 import CollapsibleBlock from '~/ds-components/collapsible-block/CollapsibleBlock';
+import PlusIcon from '~/public/icons/plus.svg';
 import { ContentPageLayout } from '~/shared/components/content-page-layout/ContentPageLayout';
 import { EmptyState } from '~/shared/components/empty-state';
 import { useFaqItems } from '~/shared/hooks/use-faq-items/useFaqItems';
@@ -43,6 +47,12 @@ const areFaqItemsEqual = (left: FaqFormItem[], right: FaqFormItem[]) =>
     );
   });
 
+const createEmptyFaqItem = (key: string): FaqFormItem => ({
+  key,
+  question: { uk: '', en: '' },
+  answer: { uk: null, en: null }
+});
+
 const toFormItems = (items: FaqSaveItem[]): FaqFormItem[] =>
   items.map((item, index) => ({ ...item, key: item.id ?? `loaded-${index}` }));
 
@@ -51,6 +61,7 @@ const FaqPageContent = () => {
   const { saveFaqItems } = useSaveFaqItems();
   const setGlobalSaving = useStore((state) => state.setIsSaving);
   const savingRef = useRef(false);
+  const newItemCounter = useRef(0);
   const [formItems, setFormItems] = useState<FaqFormItem[]>([]);
   const [savedItems, setSavedItems] = useState<FaqFormItem[] | null>(null);
   const [saving, setSaving] = useState(false);
@@ -103,6 +114,16 @@ const FaqPageContent = () => {
     }
   };
 
+  const isLimitReached = formItems.length >= FAQ_MAX_ITEMS;
+
+  const addItem = () => {
+    if (isLimitReached) return;
+
+    newItemCounter.current += 1;
+    const newItem = createEmptyFaqItem(`new-${newItemCounter.current}`);
+    setFormItems((current) => [...current, newItem]);
+  };
+
   const updateItem = (key: string, updatedItem: FaqSaveItem) => {
     setFormItems((current) => current.map((item) => (item.key === key ? { ...updatedItem, key } : item)));
   };
@@ -137,6 +158,23 @@ const FaqPageContent = () => {
               onChange={(updated) => updateItem(record.key, updated)}
             />
           ))}
+        </Box>
+        <Box sx={styles.addAction}>
+          <Button
+            variant="filled"
+            color="primary"
+            size="medium"
+            startIcon={<PlusIcon />}
+            onClick={addItem}
+            disabled={isLimitReached || saving}
+          >
+            {FAQ_ADD_BUTTON_LABEL}
+          </Button>
+          {isLimitReached && (
+            <Typography variant="body2" role="status" data-testid="faq-limit-message">
+              {FAQ_ITEMS_LIMIT_MESSAGE}
+            </Typography>
+          )}
         </Box>
       </CollapsibleBlock>
     </ContentPageLayout>
