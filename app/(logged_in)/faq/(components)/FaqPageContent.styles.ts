@@ -25,6 +25,11 @@ export const styles = {
     borderColor: 'divider',
     borderRadius: '16px'
   },
+  recordHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px'
+  },
   recordTitle: {
     fontWeight: 600
   },

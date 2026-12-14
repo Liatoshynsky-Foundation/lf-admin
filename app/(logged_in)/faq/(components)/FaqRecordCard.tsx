@@ -1,4 +1,5 @@
 import { Box, Typography } from '@mui/material';
+import type { ReactNode } from 'react';
 
 import { styles } from './FaqPageContent.styles';
 import {
@@ -16,14 +17,18 @@ type FaqRecordCardProps = Readonly<{
   record: FaqSaveItem;
   index: number;
   disabled: boolean;
+  dragHandle?: ReactNode;
   onChange: (record: FaqSaveItem) => void;
 }>;
 
-export const FaqRecordCard = ({ record, index, disabled, onChange }: FaqRecordCardProps) => (
+export const FaqRecordCard = ({ record, index, disabled, dragHandle, onChange }: FaqRecordCardProps) => (
   <Box sx={styles.record} data-testid="faq-record">
-    <Typography variant="subtitle1" sx={styles.recordTitle}>
-      {getFaqRecordTitle(index)}
-    </Typography>
+    <Box sx={styles.recordHeader}>
+      {dragHandle}
+      <Typography variant="subtitle1" sx={styles.recordTitle}>
+        {getFaqRecordTitle(index)}
+      </Typography>
+    </Box>
     <Box sx={styles.languages}>
       {FAQ_LANGUAGE_GROUPS.map(({ locale, title, questionLabel, questionPlaceholder, answerLabel }) => (
         <Box key={locale} sx={styles.languageGroup} data-testid={`faq-record-${locale}`}>

@@ -1,9 +1,11 @@
 import '@testing-library/jest-dom';
+import type { DragEndEvent } from '@dnd-kit/core';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { JSONContent } from '@tiptap/react';
 import type { ReactNode } from 'react';
 
 import FaqPageContent from './FaqPageContent';
+import { createDragEndEvent } from '~/__mocks__/utils';
 import {
   FAQ_ADD_BUTTON_LABEL,
   FAQ_BLOCK_DESCRIPTION,
@@ -28,6 +30,25 @@ const mockToastSuccess = jest.fn();
 const mockToastError = jest.fn();
 const mockRouterPush = jest.fn();
 const mockRouterBack = jest.fn();
+let mockDragEnd: (event: DragEndEvent) => void;
+
+jest.mock('~/shared/components/sortable-list/SortableList', () => {
+  const actual = jest.requireActual('~/shared/components/sortable-list/SortableList');
+  return {
+    SortableList: (
+      props: React.ComponentProps<typeof import('~/shared/components/sortable-list/SortableList').SortableList>
+    ) => {
+      mockDragEnd = props.onDragEnd;
+      return <actual.SortableList {...props} />;
+    }
+  };
+});
+
+jest.mock('~/public/icons/grip-vertical.svg', () => {
+  return function MockGripVertical() {
+    return <svg />;
+  };
+});
 
 jest.mock('~/public/icons/plus.svg', () => ({
   __esModule: true,
@@ -185,7 +206,8 @@ describe('FaqPageContent', () => {
 
     expect(screen.getByRole('heading', { name: FAQ_PAGE_TITLE })).toBeInTheDocument();
     expect(screen.getByText(FAQ_BLOCK_DESCRIPTION)).toBeInTheDocument();
-    expect(screen.getByTestId('faq-list')).toBeEmptyDOMElement();
+    expect(screen.getByTestId('faq-list')).toBeInTheDocument();
+    expect(screen.queryByTestId('faq-record')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: FAQ_ADD_BUTTON_LABEL })).toBeEnabled();
     expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled();
   });
@@ -355,13 +377,12 @@ describe('FaqPageContent', () => {
     expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
-  it('does not expose delete or reorder actions', () => {
+  it('does not expose delete actions', () => {
     mockState({ items: records, loading: false });
 
     render(<FaqPageContent />);
 
     expect(screen.queryByRole('button', { name: /Видалити запитання/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Перемістити запитання/ })).not.toBeInTheDocument();
   });
 
   it('clearing an initially empty answer reverts the form to the saved state', () => {
@@ -454,6 +475,174 @@ describe('FaqPageContent', () => {
       expect(screen.getAllByTestId('faq-record')).toHaveLength(FAQ_MAX_ITEMS);
       expect(addButton).toBeDisabled();
       expect(screen.getByText(FAQ_ITEMS_LIMIT_MESSAGE)).toBeInTheDocument();
+    });
+  });
+
+  describe('reordering records', () => {
+    const getUkQuestions = () =>
+      screen
+        .getAllByTestId('faq-record')
+        .map((record) => (within(record).getByLabelText('Запитання (українською)') as HTMLTextAreaElement).value);
+
+    const getGrips = () => screen.getAllByRole('button', { description: /To pick up a draggable item/i });
+
+    it('shows a drag handle inside each record', () => {
+      mockState({ items: records, loading: false });
+
+      render(<FaqPageContent />);
+
+      const renderedRecords = screen.getAllByTestId('faq-record');
+      expect(renderedRecords).toHaveLength(records.length);
+      renderedRecords.forEach((record) => {
+        expect(
+          within(record).getByRole('button', { description: /To pick up a draggable item/i })
+        ).toBeInTheDocument();
+      });
+    });
+
+    it('moves the whole record with all four fields to the new position', () => {
+      mockState({ items: records, loading: false });
+
+      render(<FaqPageContent />);
+
+      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+
+      const [first, second] = screen.getAllByTestId('faq-record');
+      expect(within(first).getByText('Запитання 1')).toBeInTheDocument();
+      expect(within(first).getByLabelText('Запитання (українською)')).toHaveValue('Друге питання');
+      expect(within(first).getByLabelText('Запитання (англійською)')).toHaveValue('');
+      expect(within(first).getAllByTestId('answer-field')[0]).toHaveTextContent('Друга відповідь');
+      expect(within(first).getAllByTestId('answer-field')[1]).toHaveTextContent('null');
+
+      expect(within(second).getByText('Запитання 2')).toBeInTheDocument();
+      expect(within(second).getByLabelText('Запитання (українською)')).toHaveValue('Перше питання');
+      expect(within(second).getByLabelText('Запитання (англійською)')).toHaveValue('First question');
+      expect(within(second).getAllByTestId('answer-field')[0]).toHaveTextContent('Перша відповідь');
+      expect(within(second).getAllByTestId('answer-field')[1]).toHaveTextContent('First answer');
+    });
+
+    it('keeps pending edits and formatting after the move and saves the new order', async () => {
+      mockState({ items: records, loading: false });
+      mockSaveFaqItems.mockImplementation(async (items: FaqSaveItem[]) => items);
+
+      render(<FaqPageContent />);
+
+      const firstRecord = within(screen.getAllByTestId('faq-record')[0]);
+      fireEvent.change(firstRecord.getByLabelText('Запитання (англійською)'), {
+        target: { value: 'Edited question' }
+      });
+      fireEvent.click(firstRecord.getByRole('button', { name: 'edit Відповідь (англійською)' }));
+
+      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+
+      const movedRecord = within(screen.getAllByTestId('faq-record')[1]);
+      expect(movedRecord.getByLabelText('Запитання (англійською)')).toHaveValue('Edited question');
+      expect(movedRecord.getAllByTestId('answer-field')[1]).toHaveTextContent('Updated Відповідь (англійською)');
+
+      fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
+
+      await waitFor(() =>
+        expect(mockSaveFaqItems).toHaveBeenCalledWith([
+          records[1],
+          {
+            ...records[0],
+            question: { ...records[0].question, en: 'Edited question' },
+            answer: { ...records[0].answer, en: mockAnswer('Updated Відповідь (англійською)') }
+          }
+        ])
+      );
+    });
+
+    it('marks the new order as unsaved and clears it when moved back', () => {
+      mockState({ items: records, loading: false });
+
+      render(<FaqPageContent />);
+
+      const saveButton = screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL });
+      expect(saveButton).toBeDisabled();
+
+      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      expect(saveButton).toBeEnabled();
+      expect(mockSaveFaqItems).not.toHaveBeenCalled();
+
+      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      expect(getUkQuestions()).toEqual(['Перше питання', 'Друге питання']);
+      expect(saveButton).toBeDisabled();
+    });
+
+    it.each([
+      ['faq-1', null],
+      ['faq-1', 'faq-1'],
+      ['unknown', 'faq-2']
+    ])('ignores an invalid or unchanged drop (%s, %s)', (activeId, overId) => {
+      mockState({ items: records, loading: false });
+
+      render(<FaqPageContent />);
+
+      act(() => mockDragEnd(createDragEndEvent(activeId, overId)));
+
+      expect(getUkQuestions()).toEqual(['Перше питання', 'Друге питання']);
+      expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled();
+    });
+
+    it('moves a newly added record together with its content', () => {
+      mockState({ items: records, loading: false });
+
+      render(<FaqPageContent />);
+
+      fireEvent.click(screen.getByRole('button', { name: FAQ_ADD_BUTTON_LABEL }));
+      const newRecord = within(screen.getAllByTestId('faq-record')[2]);
+      fireEvent.change(newRecord.getByLabelText('Запитання (українською)'), { target: { value: 'Нове питання' } });
+
+      act(() => mockDragEnd(createDragEndEvent('new-1', 'faq-1')));
+
+      expect(getUkQuestions()).toEqual(['Нове питання', 'Перше питання', 'Друге питання']);
+    });
+
+    it('keeps the changed order and allows retry when saving fails', async () => {
+      mockState({ items: records, loading: false });
+      mockSaveFaqItems.mockRejectedValueOnce(new Error('network error'));
+
+      render(<FaqPageContent />);
+
+      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
+
+      await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(FAQ_SAVE_ERROR));
+      expect(getUkQuestions()).toEqual(['Друге питання', 'Перше питання']);
+      expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeEnabled();
+    });
+
+    it('adopts the saved order as the new baseline after a successful save', async () => {
+      mockState({ items: records, loading: false });
+      mockSaveFaqItems.mockImplementation(async (items: FaqSaveItem[]) => items);
+
+      render(<FaqPageContent />);
+
+      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
+
+      await waitFor(() => expect(mockToastSuccess).toHaveBeenCalledWith(FAQ_SAVE_SUCCESS));
+      expect(mockSaveFaqItems).toHaveBeenCalledWith([records[1], records[0]]);
+      expect(getUkQuestions()).toEqual(['Друге питання', 'Перше питання']);
+      expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled();
+    });
+
+    it('does not reorder while saving', async () => {
+      mockState({ items: records, loading: false });
+      mockSaveFaqItems.mockImplementation(() => new Promise(() => undefined));
+
+      render(<FaqPageContent />);
+
+      fireEvent.change(screen.getAllByLabelText('Запитання (українською)')[0], { target: { value: 'Нове' } });
+      fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
+      await waitFor(() => expect(screen.getByRole('button', { name: FAQ_SAVING_BUTTON_LABEL })).toBeDisabled());
+
+      expect(getGrips()[0]).toHaveAttribute('aria-disabled', 'true');
+
+      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+
+      expect(getUkQuestions()).toEqual(['Нове', 'Друге питання']);
     });
   });
 });
