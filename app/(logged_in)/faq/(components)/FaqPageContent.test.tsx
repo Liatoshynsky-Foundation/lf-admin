@@ -2,7 +2,7 @@ import '@testing-library/jest-dom';
 import type { DragEndEvent } from '@dnd-kit/core';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { JSONContent } from '@tiptap/react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import FaqPageContent from './FaqPageContent';
 import { createDragEndEvent } from '~/__mocks__/utils';
@@ -19,6 +19,7 @@ import {
   FAQ_SAVE_SUCCESS,
   FAQ_SAVING_BUTTON_LABEL
 } from '~/constants/faq';
+import type { SortableList as SortableListComponent } from '~/shared/components/sortable-list/SortableList';
 import type { FaqRecord } from '~/shared/hooks/use-faq-items/useFaqItems';
 import { useNavigationGuard } from '~/shared/hooks/use-navigation-guard/useNavigationGuard';
 import type { FaqSaveItem } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
@@ -30,25 +31,22 @@ const mockToastSuccess = jest.fn();
 const mockToastError = jest.fn();
 const mockRouterPush = jest.fn();
 const mockRouterBack = jest.fn();
-let mockDragEnd: (event: DragEndEvent) => void;
+let mockOnRecordDrop: (event: DragEndEvent) => void;
 
 jest.mock('~/shared/components/sortable-list/SortableList', () => {
-  const actual = jest.requireActual('~/shared/components/sortable-list/SortableList');
+  const { SortableList: ActualSortableList } = jest.requireActual('~/shared/components/sortable-list/SortableList');
   return {
-    SortableList: (
-      props: React.ComponentProps<typeof import('~/shared/components/sortable-list/SortableList').SortableList>
-    ) => {
-      mockDragEnd = props.onDragEnd;
-      return <actual.SortableList {...props} />;
+    SortableList: (props: ComponentProps<typeof SortableListComponent>) => {
+      mockOnRecordDrop = props.onDragEnd;
+      return <ActualSortableList {...props} />;
     }
   };
 });
 
-jest.mock('~/public/icons/grip-vertical.svg', () => {
-  return function MockGripVertical() {
-    return <svg />;
-  };
-});
+jest.mock('~/public/icons/grip-vertical.svg', () => ({
+  __esModule: true,
+  default: () => <svg data-testid="grip-icon" />
+}));
 
 jest.mock('~/public/icons/plus.svg', () => ({
   __esModule: true,
@@ -484,11 +482,13 @@ describe('FaqPageContent', () => {
         .getAllByTestId('faq-record')
         .map((record) => (within(record).getByLabelText('Запитання (українською)') as HTMLTextAreaElement).value);
 
-    const getGrips = () => screen.getAllByRole('button', { description: /To pick up a draggable item/i });
+    const dragRecord = (from: string, to: string | null) => act(() => mockOnRecordDrop(createDragEndEvent(from, to)));
+
+    beforeEach(() => {
+      mockState({ items: records, loading: false });
+    });
 
     it('shows a drag handle inside each record', () => {
-      mockState({ items: records, loading: false });
-
       render(<FaqPageContent />);
 
       const renderedRecords = screen.getAllByTestId('faq-record');
@@ -501,11 +501,9 @@ describe('FaqPageContent', () => {
     });
 
     it('moves the whole record with all four fields to the new position', () => {
-      mockState({ items: records, loading: false });
-
       render(<FaqPageContent />);
 
-      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      dragRecord('faq-1', 'faq-2');
 
       const [first, second] = screen.getAllByTestId('faq-record');
       expect(within(first).getByText('Запитання 1')).toBeInTheDocument();
@@ -522,9 +520,7 @@ describe('FaqPageContent', () => {
     });
 
     it('keeps pending edits and formatting after the move and saves the new order', async () => {
-      mockState({ items: records, loading: false });
       mockSaveFaqItems.mockImplementation(async (items: FaqSaveItem[]) => items);
-
       render(<FaqPageContent />);
 
       const firstRecord = within(screen.getAllByTestId('faq-record')[0]);
@@ -533,7 +529,7 @@ describe('FaqPageContent', () => {
       });
       fireEvent.click(firstRecord.getByRole('button', { name: 'edit Відповідь (англійською)' }));
 
-      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      dragRecord('faq-1', 'faq-2');
 
       const movedRecord = within(screen.getAllByTestId('faq-record')[1]);
       expect(movedRecord.getByLabelText('Запитання (англійською)')).toHaveValue('Edited question');
@@ -554,18 +550,16 @@ describe('FaqPageContent', () => {
     });
 
     it('marks the new order as unsaved and clears it when moved back', () => {
-      mockState({ items: records, loading: false });
-
       render(<FaqPageContent />);
 
       const saveButton = screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL });
       expect(saveButton).toBeDisabled();
 
-      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      dragRecord('faq-1', 'faq-2');
       expect(saveButton).toBeEnabled();
       expect(mockSaveFaqItems).not.toHaveBeenCalled();
 
-      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      dragRecord('faq-1', 'faq-2');
       expect(getUkQuestions()).toEqual(['Перше питання', 'Друге питання']);
       expect(saveButton).toBeDisabled();
     });
@@ -575,37 +569,31 @@ describe('FaqPageContent', () => {
       ['faq-1', 'faq-1'],
       ['unknown', 'faq-2']
     ])('ignores an invalid or unchanged drop (%s, %s)', (activeId, overId) => {
-      mockState({ items: records, loading: false });
-
       render(<FaqPageContent />);
 
-      act(() => mockDragEnd(createDragEndEvent(activeId, overId)));
+      dragRecord(activeId, overId);
 
       expect(getUkQuestions()).toEqual(['Перше питання', 'Друге питання']);
       expect(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL })).toBeDisabled();
     });
 
     it('moves a newly added record together with its content', () => {
-      mockState({ items: records, loading: false });
-
       render(<FaqPageContent />);
 
       fireEvent.click(screen.getByRole('button', { name: FAQ_ADD_BUTTON_LABEL }));
       const newRecord = within(screen.getAllByTestId('faq-record')[2]);
       fireEvent.change(newRecord.getByLabelText('Запитання (українською)'), { target: { value: 'Нове питання' } });
 
-      act(() => mockDragEnd(createDragEndEvent('new-1', 'faq-1')));
+      dragRecord('new-1', 'faq-1');
 
       expect(getUkQuestions()).toEqual(['Нове питання', 'Перше питання', 'Друге питання']);
     });
 
     it('keeps the changed order and allows retry when saving fails', async () => {
-      mockState({ items: records, loading: false });
       mockSaveFaqItems.mockRejectedValueOnce(new Error('network error'));
-
       render(<FaqPageContent />);
 
-      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      dragRecord('faq-1', 'faq-2');
       fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
 
       await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(FAQ_SAVE_ERROR));
@@ -614,12 +602,10 @@ describe('FaqPageContent', () => {
     });
 
     it('adopts the saved order as the new baseline after a successful save', async () => {
-      mockState({ items: records, loading: false });
       mockSaveFaqItems.mockImplementation(async (items: FaqSaveItem[]) => items);
-
       render(<FaqPageContent />);
 
-      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      dragRecord('faq-1', 'faq-2');
       fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
 
       await waitFor(() => expect(mockToastSuccess).toHaveBeenCalledWith(FAQ_SAVE_SUCCESS));
@@ -629,18 +615,19 @@ describe('FaqPageContent', () => {
     });
 
     it('does not reorder while saving', async () => {
-      mockState({ items: records, loading: false });
       mockSaveFaqItems.mockImplementation(() => new Promise(() => undefined));
-
       render(<FaqPageContent />);
 
       fireEvent.change(screen.getAllByLabelText('Запитання (українською)')[0], { target: { value: 'Нове' } });
       fireEvent.click(screen.getByRole('button', { name: FAQ_SAVE_BUTTON_LABEL }));
       await waitFor(() => expect(screen.getByRole('button', { name: FAQ_SAVING_BUTTON_LABEL })).toBeDisabled());
 
-      expect(getGrips()[0]).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.getAllByRole('button', { description: /To pick up a draggable item/i })[0]).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
 
-      act(() => mockDragEnd(createDragEndEvent('faq-1', 'faq-2')));
+      dragRecord('faq-1', 'faq-2');
 
       expect(getUkQuestions()).toEqual(['Нове', 'Друге питання']);
     });
