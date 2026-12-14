@@ -42,8 +42,9 @@ const areFaqItemsEqual = (left: FaqFormItem[], right: FaqFormItem[]) =>
   left.length === right.length &&
   left.every((item, index) => {
     const savedItem = right[index];
+    if (!savedItem) return false;
+
     return (
-      savedItem !== undefined &&
       item.key === savedItem.key &&
       item.id === savedItem.id &&
       item.question.uk === savedItem.question.uk &&
