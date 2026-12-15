@@ -31,7 +31,8 @@ export const styles = {
     gap: '8px'
   },
   recordTitle: {
-    fontWeight: 600
+    fontWeight: 600,
+    flex: 1
   },
   languages: {
     display: 'grid',

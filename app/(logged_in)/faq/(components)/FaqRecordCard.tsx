@@ -1,4 +1,4 @@
-import { Box, Typography } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 
 import { styles } from './FaqPageContent.styles';
@@ -6,10 +6,12 @@ import {
   FAQ_ANSWER_MAX_LENGTH,
   FAQ_LANGUAGE_GROUPS,
   FAQ_QUESTION_MAX_LENGTH,
+  getFaqDeleteLabel,
   getFaqRecordTitle
 } from '~/constants/faq';
 import { CustomTextField } from '~/ds-components/text-field/TextField';
 import { getRichTextLength } from '~/lib/utils/getRichTextLength';
+import TrashIcon from '~/public/icons/trash.svg';
 import { CustomFormattingField } from '~/shared/components/custom-formatting-field/CustomFormattingField';
 import type { FaqSaveItem } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
 
@@ -19,15 +21,19 @@ type FaqRecordCardProps = Readonly<{
   disabled: boolean;
   dragHandle?: ReactNode;
   onChange: (record: FaqSaveItem) => void;
+  onDelete: () => void;
 }>;
 
-export const FaqRecordCard = ({ record, index, disabled, dragHandle, onChange }: FaqRecordCardProps) => (
+export const FaqRecordCard = ({ record, index, disabled, dragHandle, onChange, onDelete }: FaqRecordCardProps) => (
   <Box sx={styles.record} data-testid="faq-record">
     <Box sx={styles.recordHeader}>
       {dragHandle}
       <Typography variant="subtitle1" sx={styles.recordTitle}>
         {getFaqRecordTitle(index)}
       </Typography>
+      <IconButton aria-label={getFaqDeleteLabel(index)} onClick={onDelete} disabled={disabled}>
+        <TrashIcon width={20} height={22} />
+      </IconButton>
     </Box>
     <Box sx={styles.languages}>
       {FAQ_LANGUAGE_GROUPS.map(({ locale, title, questionLabel, questionPlaceholder, answerLabel }) => (
