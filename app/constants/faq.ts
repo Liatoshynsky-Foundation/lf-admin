@@ -24,6 +24,8 @@ export const FAQ_BLOCK_DESCRIPTION =
 
 export const getFaqRecordTitle = (index: number) => `Запитання ${index + 1}`;
 
+export const getFaqDeleteLabel = (index: number) => `Видалити запитання ${index + 1}`;
+
 export const FAQ_LOADING = {
   title: 'Завантаження запитань',
   description: 'Зачекайте, поки завершиться запит.'

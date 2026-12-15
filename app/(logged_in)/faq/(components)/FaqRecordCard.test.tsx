@@ -5,6 +5,11 @@ import { FaqRecordCard } from './FaqRecordCard';
 import { FAQ_ANSWER_MAX_LENGTH, FAQ_QUESTION_MAX_LENGTH } from '~/constants/faq';
 import type { FaqSaveItem } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
 
+jest.mock('~/public/icons/trash.svg', () => ({
+  __esModule: true,
+  default: () => <svg data-testid="trash-icon" />
+}));
+
 jest.mock('~/shared/components/custom-formatting-field/CustomFormattingField', () => ({
   CustomFormattingField: ({ label, maxLength }: { label: string; maxLength?: number }) => (
     <div data-testid="answer-field" data-label={label} data-max-length={maxLength} />
@@ -23,7 +28,7 @@ const record: FaqSaveItem = {
 };
 
 const renderCard = (item: FaqSaveItem = record, onChange = jest.fn()) => {
-  render(<FaqRecordCard record={item} index={0} disabled={false} onChange={onChange} />);
+  render(<FaqRecordCard record={item} index={0} disabled={false} onChange={onChange} onDelete={jest.fn()} />);
   return onChange;
 };
 

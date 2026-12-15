@@ -124,6 +124,10 @@ const FaqPageContent = () => {
     setFormItems((current) => [...current, newItem]);
   };
 
+  const removeItem = (key: string) => {
+    setFormItems((current) => current.filter((item) => item.key !== key));
+  };
+
   const updateItem = (key: string, updatedItem: FaqSaveItem) => {
     setFormItems((current) => current.map((item) => (item.key === key ? { ...updatedItem, key } : item)));
   };
@@ -156,6 +160,7 @@ const FaqPageContent = () => {
               index={index}
               disabled={saving}
               onChange={(updated) => updateItem(record.key, updated)}
+              onDelete={() => removeItem(record.key)}
             />
           ))}
         </Box>
