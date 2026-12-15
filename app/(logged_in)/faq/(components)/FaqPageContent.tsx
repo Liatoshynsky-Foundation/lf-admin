@@ -1,5 +1,6 @@
 'use client';
 
+import type { DragEndEvent } from '@dnd-kit/core';
 import { Box, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -22,9 +23,13 @@ import {
 } from '~/constants/faq';
 import Button from '~/ds-components/button/Button';
 import CollapsibleBlock from '~/ds-components/collapsible-block/CollapsibleBlock';
+import { handleSortableDragEnd } from '~/lib/utils/sortableDragEndHelper';
 import PlusIcon from '~/public/icons/plus.svg';
 import { ContentPageLayout } from '~/shared/components/content-page-layout/ContentPageLayout';
 import { EmptyState } from '~/shared/components/empty-state';
+import { Grip } from '~/shared/components/grip/Grip';
+import { SortableItemWrapper } from '~/shared/components/sortable-item-wrapper/SortableItemWrapper';
+import { SortableList } from '~/shared/components/sortable-list/SortableList';
 import { useFaqItems } from '~/shared/hooks/use-faq-items/useFaqItems';
 import { type FaqSaveItem, useSaveFaqItems } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
 import { useUnsavedChanges } from '~/shared/hooks/use-unsaved-changes/useUnsavedChanges';
@@ -37,8 +42,10 @@ const areFaqItemsEqual = (left: FaqFormItem[], right: FaqFormItem[]) =>
   left.length === right.length &&
   left.every((item, index) => {
     const savedItem = right[index];
+    if (!savedItem) return false;
+
     return (
-      savedItem !== undefined &&
+      item.key === savedItem.key &&
       item.id === savedItem.id &&
       item.question.uk === savedItem.question.uk &&
       item.question.en === savedItem.question.en &&
@@ -132,6 +139,16 @@ const FaqPageContent = () => {
     setFormItems((current) => current.map((item) => (item.key === key ? { ...updatedItem, key } : item)));
   };
 
+  const handleDragEnd = (event: DragEndEvent) => {
+    if (saving) return;
+
+    handleSortableDragEnd(event, formItems.map((item) => item.key), reorderItems);
+  };
+
+  const reorderItems = (orderedKeys: string[]) => {
+    setFormItems((current) => orderedKeys.flatMap((key) => current.filter((item) => item.key === key)));
+  };
+
   return (
     <ContentPageLayout
       title={<Typography variant="h4">{FAQ_PAGE_TITLE}</Typography>}
@@ -153,16 +170,20 @@ const FaqPageContent = () => {
           {FAQ_BLOCK_DESCRIPTION}
         </Typography>
         <Box sx={styles.list} data-testid="faq-list">
-          {formItems.map((record, index) => (
-            <FaqRecordCard
-              key={record.key}
-              record={record}
-              index={index}
-              disabled={saving}
-              onChange={(updated) => updateItem(record.key, updated)}
-              onDelete={() => removeItem(record.key)}
-            />
-          ))}
+          <SortableList id="faq-records" items={formItems.map((item) => item.key)} onDragEnd={handleDragEnd}>
+            {formItems.map((record, index) => (
+              <SortableItemWrapper key={record.key} id={record.key} disabled={saving}>
+                <FaqRecordCard
+                  record={record}
+                  index={index}
+                  disabled={saving}
+                  dragHandle={<Grip />}
+                  onChange={(updated) => updateItem(record.key, updated)}
+                  onDelete={() => removeItem(record.key)}
+                />
+              </SortableItemWrapper>
+            ))}
+          </SortableList>
         </Box>
         <Box sx={styles.addAction}>
           <Button

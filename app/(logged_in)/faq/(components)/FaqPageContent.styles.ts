@@ -28,11 +28,11 @@ export const styles = {
   recordHeader: {
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '16px'
+    gap: '8px'
   },
   recordTitle: {
-    fontWeight: 600
+    fontWeight: 600,
+    flex: 1
   },
   languages: {
     display: 'grid',

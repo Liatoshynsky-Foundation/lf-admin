@@ -1,4 +1,5 @@
 import { Box, IconButton, Typography } from '@mui/material';
+import type { ReactNode } from 'react';
 
 import { styles } from './FaqPageContent.styles';
 import {
@@ -18,13 +19,15 @@ type FaqRecordCardProps = Readonly<{
   record: FaqSaveItem;
   index: number;
   disabled: boolean;
+  dragHandle?: ReactNode;
   onChange: (record: FaqSaveItem) => void;
   onDelete: () => void;
 }>;
 
-export const FaqRecordCard = ({ record, index, disabled, onChange, onDelete }: FaqRecordCardProps) => (
+export const FaqRecordCard = ({ record, index, disabled, dragHandle, onChange, onDelete }: FaqRecordCardProps) => (
   <Box sx={styles.record} data-testid="faq-record">
     <Box sx={styles.recordHeader}>
+      {dragHandle}
       <Typography variant="subtitle1" sx={styles.recordTitle}>
         {getFaqRecordTitle(index)}
       </Typography>
