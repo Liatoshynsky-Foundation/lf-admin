@@ -1,6 +1,6 @@
 export const FAQ_MAX_ITEMS = 100;
-export const FAQ_QUESTION_MAX_LENGTH = 150;
-export const FAQ_ANSWER_MAX_LENGTH = 500;
+export const FAQ_QUESTION_MAX_LENGTH = 300;
+export const FAQ_ANSWER_MAX_LENGTH = 2000;
 
 export const FAQ_VALIDATION_MESSAGES = {
   itemsLimit: `Можна додати не більше ${FAQ_MAX_ITEMS} запитань`,
