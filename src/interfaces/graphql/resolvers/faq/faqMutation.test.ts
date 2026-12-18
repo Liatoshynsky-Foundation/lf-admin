@@ -1,5 +1,6 @@
-import { faqItemsInput } from './__mock__/faq';
+import { faqItemsInput, paragraphDoc } from './__mock__/faq';
 import { FaqMutation } from './faqMutation';
+import { FAQ_ANSWER_MAX_LENGTH, FAQ_MAX_ITEMS, FAQ_QUESTION_MAX_LENGTH } from '~/constants/faq';
 import type { IFaqRepository } from '~/domain/repositories/faqRepository';
 import { createMockContext } from '~/interfaces/graphql/resolvers/testUtils';
 
@@ -22,9 +23,30 @@ describe('FaqMutation', () => {
       expect(updateFaqItems).toHaveBeenCalledWith(faqItemsInput);
     });
 
+    it('accepts questions and answers at their configured maximum lengths', async () => {
+      const items = [
+        {
+          ...emptyItem,
+          question: { uk: 'q'.repeat(FAQ_QUESTION_MAX_LENGTH), en: '' },
+          answer: { uk: paragraphDoc('a'.repeat(FAQ_ANSWER_MAX_LENGTH)), en: null }
+        }
+      ];
+      updateFaqItems.mockResolvedValue(items);
+
+      await expect(FaqMutation.updateFaqItems({}, { items }, authorizedContext)).resolves.toEqual(items);
+      expect(updateFaqItems).toHaveBeenCalledWith(items);
+    });
+
     it.each([
-      ['too long question', [{ ...emptyItem, question: { uk: 'a'.repeat(151), en: '' } }]],
-      ['too many items', Array(101).fill(emptyItem)]
+      [
+        'question exceeds its limit',
+        [{ ...emptyItem, question: { uk: 'a'.repeat(FAQ_QUESTION_MAX_LENGTH + 1), en: '' } }]
+      ],
+      [
+        'answer exceeds its limit',
+        [{ ...emptyItem, answer: { uk: paragraphDoc('a'.repeat(FAQ_ANSWER_MAX_LENGTH + 1)), en: null } }]
+      ],
+      ['item count exceeds its limit', Array(FAQ_MAX_ITEMS + 1).fill(emptyItem)]
     ])('rejects invalid input (%s) without saving', async (_description, items) => {
       await expect(FaqMutation.updateFaqItems({}, { items }, authorizedContext)).rejects.toMatchObject({
         message: 'Invalid FAQ input',
