@@ -1,13 +1,22 @@
 'use client';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
 
 import { BACK_NAVIGATION } from '~/constants/navigation';
 import DiscardChangesModal from '~/shared/components/design-system/discard-changes-modal/DiscardChangesModal';
 import { useStore } from '~/store';
 
+const FAQ_DIALOG_TEXTS = {
+  title: 'Незбережені зміни',
+  description: 'У вас є незбережені зміни. Якщо ви залишите сторінку, ці зміни буде втрачено.',
+  cancelButtonText: 'Продовжити редагування',
+  confirmButtonText: 'Вийти без збереження'
+};
+
 export default function DiscardModalProvider({ children }: { readonly children: ReactNode }) {
   const router = useRouter();
+
+  const isFaqPage = usePathname() === '/faq';
 
   const [open, setOpen] = useState(false);
 
@@ -47,7 +56,12 @@ export default function DiscardModalProvider({ children }: { readonly children: 
 
   return (
     <>
-      <DiscardChangesModal open={open} handleClose={handleCancel} handleSubmit={handleConfirm} />
+      <DiscardChangesModal
+        open={open}
+        handleClose={handleCancel}
+        handleSubmit={handleConfirm}
+        {...(isFaqPage ? FAQ_DIALOG_TEXTS : {})}
+      />
       {children}
     </>
   );
