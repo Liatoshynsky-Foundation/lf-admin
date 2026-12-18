@@ -23,6 +23,7 @@ import type { SortableList as SortableListComponent } from '~/shared/components/
 import type { FaqRecord } from '~/shared/hooks/use-faq-items/useFaqItems';
 import { useNavigationGuard } from '~/shared/hooks/use-navigation-guard/useNavigationGuard';
 import type { FaqSaveItem } from '~/shared/hooks/use-save-faq-items/useSaveFaqItems';
+import DiscardModalProvider from '~/shared/providers/discard-modal-provider/DiscardModalProvider';
 import { useStore } from '~/store';
 
 const mockUseFaqItems = jest.fn();
@@ -118,6 +119,14 @@ jest.mock('~/shared/components/custom-formatting-field/CustomFormattingField', (
       {JSON.stringify(value ?? null)}
       <button
         type="button"
+        aria-label={`bold ${label}`}
+        disabled={!editable}
+        onClick={() => onChange(mockAnswer(value?.content?.[0]?.content?.[0]?.text ?? '', [{ type: 'bold' }]))}
+      >
+        Bold
+      </button>
+      <button
+        type="button"
         aria-label={`edit ${label}`}
         disabled={!editable}
         onClick={() => onChange(mockAnswer(`Updated ${label}`))}
@@ -136,9 +145,9 @@ jest.mock('~/shared/components/custom-formatting-field/CustomFormattingField', (
   )
 }));
 
-const mockAnswer = (text: string): JSONContent => ({
+const mockAnswer = (text: string, marks?: JSONContent['marks']): JSONContent => ({
   type: 'doc',
-  content: [{ type: 'paragraph', content: [{ type: 'text', text }] }]
+  content: [{ type: 'paragraph', content: [{ type: 'text', text, marks }] }]
 });
 
 const mockEmptyAnswer = (): JSONContent => ({
@@ -396,6 +405,87 @@ describe('FaqPageContent', () => {
     expect(saveButton).toBeDisabled();
   });
 
+  describe('leaving the FAQ page', () => {
+    const navigate = () => fireEvent.click(screen.getByRole('button', { name: 'Navigate' }));
+    const editQuestion = () =>
+      fireEvent.change(screen.getByDisplayValue('Перше питання'), { target: { value: 'Чернетка' } });
+
+    beforeEach(() => {
+      mockState({ items: records, loading: false });
+      render(
+        <DiscardModalProvider>
+          <FaqPageContent />
+          <NavigationTrigger />
+        </DiscardModalProvider>
+      );
+    });
+
+    it('navigates immediately without prompting or saving an unchanged section', () => {
+      navigate();
+
+      expect(mockRouterPush).toHaveBeenCalledWith('/target');
+      expect(screen.queryByText('Незбережені зміни')).not.toBeInTheDocument();
+      expect(mockSaveFaqItems).not.toHaveBeenCalled();
+    });
+
+    it('keeps the draft and cancels navigation when editing continues', () => {
+      editQuestion();
+      navigate();
+
+      expect(screen.getByText('Незбережені зміни')).toBeInTheDocument();
+      expect(
+        screen.getByText('У вас є незбережені зміни. Якщо ви залишите сторінку, ці зміни буде втрачено.')
+      ).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Продовжити редагування' }));
+
+      expect(screen.queryByText('Незбережені зміни')).not.toBeInTheDocument();
+      expect(useStore.getState().pendingNavigation).toBeNull();
+      expect(screen.getByDisplayValue('Чернетка')).toBeInTheDocument();
+      expect(mockRouterPush).not.toHaveBeenCalled();
+      expect(mockRouterBack).not.toHaveBeenCalled();
+      expect(mockSaveFaqItems).not.toHaveBeenCalled();
+    });
+
+    it('opens the requested destination without saving the draft on discard', () => {
+      editQuestion();
+      navigate();
+      expect(mockRouterPush).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Вийти без збереження' }));
+
+      expect(mockRouterPush).toHaveBeenCalledTimes(1);
+      expect(mockRouterPush).toHaveBeenCalledWith('/target');
+      expect(screen.queryByText('Незбережені зміни')).not.toBeInTheDocument();
+      expect(mockSaveFaqItems).not.toHaveBeenCalled();
+      expect(records[0].question.uk).toBe('Перше питання');
+    });
+
+    it.each([
+      [
+        'formatting only',
+        () =>
+          fireEvent.click(within(screen.getAllByTestId('faq-record')[0]).getByLabelText('bold Відповідь (англійською)'))
+      ],
+      ['adding a record', () => fireEvent.click(screen.getByRole('button', { name: FAQ_ADD_BUTTON_LABEL }))],
+      ['deleting a record', () => fireEvent.click(screen.getByLabelText('Видалити запитання 2'))],
+      ['reordering records', () => act(() => mockOnRecordDrop(createDragEndEvent('faq-1', 'faq-2')))],
+      [
+        'an edit outside the visible area',
+        () => {
+          fireEvent.change(screen.getByDisplayValue('Друге питання'), { target: { value: 'Нове питання' } });
+          screen.getAllByTestId('faq-record')[1].hidden = true;
+        }
+      ]
+    ] as const)('warns before leaving after %s', (_, change) => {
+      change();
+      navigate();
+
+      expect(screen.getByText('Незбережені зміни')).toBeInTheDocument();
+      expect(mockRouterPush).not.toHaveBeenCalled();
+      expect(mockSaveFaqItems).not.toHaveBeenCalled();
+    });
+  });
+
   describe('adding records', () => {
     const createRecords = (count: number): FaqRecord[] =>
       Array.from({ length: count }, (_, index) => ({
@@ -491,9 +581,7 @@ describe('FaqPageContent', () => {
       const renderedRecords = screen.getAllByTestId('faq-record');
       expect(renderedRecords).toHaveLength(records.length);
       renderedRecords.forEach((record) => {
-        expect(
-          within(record).getByRole('button', { description: /To pick up a draggable item/i })
-        ).toBeInTheDocument();
+        expect(within(record).getByRole('button', { description: /To pick up a draggable item/i })).toBeInTheDocument();
       });
     });
 

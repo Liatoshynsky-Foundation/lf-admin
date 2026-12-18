@@ -10,6 +10,7 @@ const setPendingNavigation = jest.fn();
 const setDiscardModalOpen = jest.fn();
 
 jest.mock('next/navigation', () => ({
+  usePathname: () => '/contacts',
   useRouter: () => ({
     push: pushMock,
     back: backMock
@@ -18,25 +19,6 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('~/store', () => ({
   useStore: jest.fn()
-}));
-
-interface MockModalProps {
-  readonly open: boolean;
-  readonly handleClose: () => void;
-  readonly handleSubmit: () => void;
-}
-
-jest.mock('~/shared/components/design-system/discard-changes-modal/DiscardChangesModal', () => ({
-  __esModule: true,
-  default: ({ open, handleClose, handleSubmit }: MockModalProps) =>
-    open ? (
-      <div>
-        <div>Скасувати зміни?</div>
-        <div>Усі внесені зміни буде втрачено. Ви впевнені, що хочете вийти без збереження?</div>
-        <button onClick={handleClose}>Повернутись</button>
-        <button onClick={handleSubmit}>Скасувати зміни</button>
-      </div>
-    ) : null
 }));
 
 describe('DiscardModalProvider', () => {
@@ -154,9 +136,7 @@ describe('DiscardModalProvider', () => {
       </DiscardModalProvider>
     );
 
-    expect(
-      screen.getByText('Скасувати зміни?')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Скасувати зміни?')).toBeInTheDocument();
     expect(
       screen.getByText('Усі внесені зміни буде втрачено. Ви впевнені, що хочете вийти без збереження?')
     ).toBeInTheDocument();
