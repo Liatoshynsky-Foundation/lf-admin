@@ -1,0 +1,11 @@
+query GetPartnerItems {
+  partnerItems {
+    id
+    logo
+    alt {
+      uk
+      en
+    }
+    url
+  }
+}

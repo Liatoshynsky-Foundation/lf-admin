@@ -25,6 +25,7 @@ export const NAVIGATION_DATA = {
         { title: 'Часті запитання', href: '/faq' },
         { title: 'Команда фундації', href: '/foundation-team' },
         { title: 'Контакти', href: '/contacts' },
+        { title: 'Партнери', href: '/partners' },
         { title: 'Реквізити', href: '/requisites'},
       ]
     },
