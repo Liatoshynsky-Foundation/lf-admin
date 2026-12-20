@@ -6,7 +6,6 @@ interface MockTextFieldProps {
   title: string;
   fieldType?: 'formatting';
   value: unknown;
-  error?: boolean;
   helperText?: string;
   onChange: (value: unknown) => void;
 }

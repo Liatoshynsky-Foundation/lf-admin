@@ -75,5 +75,12 @@ export const useBiographyContent = () => {
 
   const updateHero = useCallback((nextHero: BiographyHero) => updatePageBlocks({ heroSection: nextHero }), []);
 
-  return { isLoaded: pageBlocks !== undefined, hero, sections, updateHero, updateYearTitle, updateItem };
+  return {
+    isLoaded: pageBlocks !== undefined && !hasMissingIds(sections),
+    hero,
+    sections,
+    updateHero,
+    updateYearTitle,
+    updateItem
+  };
 };

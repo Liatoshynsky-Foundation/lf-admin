@@ -1,11 +1,12 @@
 import { ImageContent } from '~/shared/components/block/content-types/image-content/ImageContent';
 import type { ImageContentItem } from '~/types/blocks/contentTypes';
+import type { CropResult } from '~/types/common';
 import type { LocalizedRichText } from '~/types/store/pages/biography';
 
 interface ImageWithCaption {
   src: string;
   alt: LocalizedRichText;
-  crop?: ImageContentItem['value']['crop'];
+  crop?: CropResult | null;
   caption?: unknown;
 }
 

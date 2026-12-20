@@ -39,7 +39,7 @@ export const BiographyYearSection = memo(function BiographyYearSection({
         />
         {section.items.map((item, itemIndex) => (
           <BiographyItemEditor
-            key={itemIndex}
+            key={item.id}
             item={item}
             errorPrefix={itemErrorPrefix(sectionIndex, itemIndex)}
             locale={locale}

@@ -56,7 +56,7 @@ export const BiographyEditor = () => {
       {hero && <BiographyHeroEditor hero={hero} locale={locale} errors={errors} onChange={updateHero} />}
       {sections.map((section, sectionIndex) => (
         <BiographyYearSection
-          key={sectionIndex}
+          key={section.id}
           section={section}
           sectionIndex={sectionIndex}
           locale={locale}
