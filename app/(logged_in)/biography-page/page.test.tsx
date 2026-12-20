@@ -20,6 +20,10 @@ jest.mock('~/shared/components/editable-page-layout/EditablePageLayout', () => (
   )
 }));
 
+jest.mock('./(components)/BiographyEditor', () => ({
+  BiographyEditor: () => <div data-testid="biography-editor-mock" />
+}));
+
 describe('BiographyPageContent', () => {
   it('opens the editable page layout for the biography page', () => {
     render(<BiographyPageContent />);
@@ -28,9 +32,10 @@ describe('BiographyPageContent', () => {
     expect(screen.getByRole('heading', { name: 'Біографія' })).toBeInTheDocument();
   });
 
-  it('shows that the biography blocks editor is in development', () => {
+  it('shows the biography editor instead of the placeholder', () => {
     render(<BiographyPageContent />);
 
-    expect(screen.getByTestId('biography-editor-placeholder')).toHaveTextContent('Редактор біографії в розробці');
+    expect(screen.getByTestId('biography-editor-mock')).toBeInTheDocument();
+    expect(screen.queryByText('Редактор біографії в розробці')).not.toBeInTheDocument();
   });
 });
