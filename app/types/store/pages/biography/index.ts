@@ -74,3 +74,7 @@ export interface BiographyHero {
   noteText: LocalizedText;
 }
 
+export interface BiographyBlocksMap {
+  heroSection: BiographyHero;
+  biographyContent: BiographyYear[];
+}

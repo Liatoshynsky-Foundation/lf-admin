@@ -3,13 +3,13 @@ import { act, renderHook } from '@testing-library/react';
 import { createBiographyHero, createBiographySections } from './biography.fixtures';
 import { useBiographyContent } from './useBiographyContent';
 import { useStore } from '~/store';
-import type { BiographyYear, ExcerptSection } from '~/types/store/pages/biography';
+import type { BiographyBlocksMap, BiographyYear, ExcerptSection } from '~/types/store/pages/biography';
 
-const getStoredBlocks = () => useStore.getState().blocks.biography as Record<string, unknown>;
-const getStoredSections = () => getStoredBlocks().biographyContent as BiographyYear[];
+const getStoredBlocks = () => useStore.getState().blocks.biography;
+const getStoredSections = () => getStoredBlocks().biographyContent ?? [];
 
 const loadPage = (biographyContent: BiographyYear[]) => {
-  const pageBlocks = { heroSection: createBiographyHero(), biographyContent } as never;
+  const pageBlocks: BiographyBlocksMap = { heroSection: createBiographyHero(), biographyContent };
   useStore.setState({
     blocks: { biography: pageBlocks },
     originalBlocks: { biography: pageBlocks },

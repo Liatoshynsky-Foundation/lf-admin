@@ -1,5 +1,5 @@
 import { createBiographyHero, createBiographySections } from './biography.fixtures';
-import { fieldErrorKey, getBiographyErrors, HERO_ERROR_PREFIX, yearErrorKey } from './biographyValidation';
+import { fieldErrorKey, getBiographyErrors, HERO_ERROR_PREFIX, heroTitleErrorKey, yearErrorKey } from './biographyValidation';
 import type { ExcerptSection, OnlyImageSection } from '~/types/store/pages/biography';
 
 describe('getBiographyErrors', () => {
@@ -38,5 +38,18 @@ describe('getBiographyErrors', () => {
     expect(getBiographyErrors([], 'uk', hero)).toEqual(
       new Set([fieldErrorKey(HERO_ERROR_PREFIX, 'image'), fieldErrorKey(HERO_ERROR_PREFIX, 'quote')])
     );
+  });
+
+  it('requires the hero title in both languages', () => {
+    const hero = createBiographyHero();
+    hero.title = { uk: 'Життєпис', en: ' ' };
+
+    expect(getBiographyErrors([], 'uk', hero)).toEqual(new Set([heroTitleErrorKey('en')]));
+  });
+
+  it('accepts a hero without a saved title', () => {
+    const { title: _title, ...hero } = createBiographyHero();
+
+    expect(getBiographyErrors([], 'uk', hero).size).toBe(0);
   });
 });

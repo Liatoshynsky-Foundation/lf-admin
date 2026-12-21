@@ -1,7 +1,7 @@
 'use client';
 
 import { Stack } from '@mui/material';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { BiographyHeroEditor } from './BiographyHeroEditor';
 import { getBiographyErrors } from './biographyValidation';
@@ -21,18 +21,16 @@ export const BiographyEditor = () => {
   const setFieldValidity = useStore((state) => state.setFieldValidity);
   const { isLoaded, hero, sections, updateHero, updateYearTitle, updateItem } = useBiographyContent();
 
-  const previousErrors = useRef<Set<string>>(new Set());
-  const errors = useMemo(() => {
-    const next = getBiographyErrors(sections, locale, hero);
-    const isSame =
-      next.size === previousErrors.current.size && [...next].every((key) => previousErrors.current.has(key));
-    previousErrors.current = isSame ? previousErrors.current : next;
-    return previousErrors.current;
-  }, [sections, locale, hero]);
+  // A stable string key keeps the same Set between renders while the errors are the same,
+  // so memoized sections do not re-render on every keystroke.
+  const errorsKey = [...getBiographyErrors(sections, locale, hero)].join('|');
+  const errors = useMemo(() => new Set(errorsKey ? errorsKey.split('|') : []), [errorsKey]);
   const hasErrors = errors.size > 0;
 
   useUnsavedChanges(isChanged);
 
+  // sections and hero are in the deps on purpose: discardChanges clears invalidFields,
+  // and this effect sets the validity again after the content is restored.
   useEffect(() => {
     setFieldValidity(VALIDITY_KEY, hasErrors);
   }, [hasErrors, sections, hero, setFieldValidity]);

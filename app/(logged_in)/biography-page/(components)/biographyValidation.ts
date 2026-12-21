@@ -8,11 +8,14 @@ import {
 
 type Locale = 'uk' | 'en';
 
+const LOCALES: Locale[] = ['uk', 'en'];
+
 export const HERO_ERROR_PREFIX = 'hero';
 
 export const yearErrorKey = (sectionIndex: number) => `${sectionIndex}:year`;
 export const itemErrorPrefix = (sectionIndex: number, itemIndex: number) => `${sectionIndex}-${itemIndex}`;
 export const fieldErrorKey = (prefix: string, field: string) => `${prefix}:${field}`;
+export const heroTitleErrorKey = (locale: Locale) => fieldErrorKey(HERO_ERROR_PREFIX, `title-${locale}`);
 
 const isBlank = (value?: string | null) => !value?.trim();
 
@@ -47,9 +50,13 @@ const getItemErrors = (item: BiographyItem, prefix: string, locale: Locale): str
 const getHeroErrors = (hero: BiographyHero | undefined, locale: Locale): string[] => {
   if (!hero) return [];
 
+  const { title } = hero;
+  const titleErrors = title ? LOCALES.filter((lang) => isBlank(title[lang])).map(heroTitleErrorKey) : [];
+
   return [
+    ...titleErrors,
     ...(isBlank(hero.image?.src) ? [fieldErrorKey(HERO_ERROR_PREFIX, 'image')] : []),
-    ...(isBlank(hero.quote?.text[locale]) ? [fieldErrorKey(HERO_ERROR_PREFIX, 'quote')] : [])
+    ...(isBlank(hero.quote?.text?.[locale]) ? [fieldErrorKey(HERO_ERROR_PREFIX, 'quote')] : [])
   ];
 };
 

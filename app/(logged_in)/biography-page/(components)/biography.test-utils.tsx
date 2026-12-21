@@ -1,4 +1,4 @@
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, ReactNode } from 'react';
 
 import { createDocNode } from '~/__mocks__/utils';
 
@@ -28,9 +28,20 @@ export const MockTextField = (props: MockTextFieldProps) =>
 interface MockImageFieldProps {
   label: string;
   image: { src: string };
+  errorMessage?: string;
   onChange: (next: { src: string }) => void;
 }
 
-export const MockImageField = ({ label, image, onChange }: MockImageFieldProps) => (
-  <button onClick={() => onChange({ ...image, src: '/replaced.jpg' })}>{`${label}: ${image.src}`}</button>
+export const MockImageField = ({ label, image, errorMessage, onChange }: MockImageFieldProps) => (
+  <div>
+    <button onClick={() => onChange({ ...image, src: '/replaced.jpg' })}>{`${label}: ${image.src}`}</button>
+    {errorMessage && <span>{errorMessage}</span>}
+  </div>
+);
+
+export const MockCollapsibleBlock = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section aria-label={title}>
+    <h2>{title}</h2>
+    {children}
+  </section>
 );

@@ -6,7 +6,6 @@ interface BiographyTextFieldProps {
   value: string | null | undefined;
   onChange: (value: string) => void;
   errorMessage?: string;
-  hint?: string;
   multiline?: boolean;
 }
 
@@ -23,7 +22,6 @@ export const BiographyTextField = ({
   value,
   onChange,
   errorMessage,
-  hint,
   multiline = true
 }: BiographyTextFieldProps) => (
   <CustomTextField
@@ -34,7 +32,7 @@ export const BiographyTextField = ({
     fullWidth
     sx={AUTO_HEIGHT_SX}
     error={Boolean(errorMessage)}
-    helperText={errorMessage ?? hint}
+    helperText={errorMessage}
     onChange={(event) => onChange(event.target.value)}
   />
 );

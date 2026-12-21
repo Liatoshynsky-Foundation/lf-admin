@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import type { JSONContent } from '@tiptap/react';
 
-import { BiographyImageField } from './BiographyImageField';
+import { BiographyImageField, IMAGE_REQUIRED_MESSAGE } from './BiographyImageField';
 import { BiographyTextField } from './BiographyTextField';
 import { fieldErrorKey } from './biographyValidation';
 import { CustomTextField } from '~/shared/components/design-system/text-field/TextField';
@@ -31,6 +31,7 @@ export const BiographyItemEditor = ({ item, errorPrefix, locale, errors, onChang
         label={label}
         image={image}
         locale={locale}
+        errorMessage={errors.has(fieldErrorKey(errorPrefix, field)) ? IMAGE_REQUIRED_MESSAGE : undefined}
         onChange={(next) => onChange({ ...item, [field]: next } as BiographyItem)}
       />
     );

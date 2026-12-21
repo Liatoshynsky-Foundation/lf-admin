@@ -1,20 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { createBiographyHero, createBiographySections } from './biography.fixtures';
 import { BiographyEditor } from './BiographyEditor';
 import { useUnsavedChanges } from '~/shared/hooks/use-unsaved-changes/useUnsavedChanges';
 import { useStore } from '~/store';
-import type { BiographyItem } from '~/types/store/pages/biography';
+import type { BiographyHero, BiographyItem, BiographyYear } from '~/types/store/pages/biography';
 
 jest.mock('~/ds-components/collapsible-block/CollapsibleBlock', () => ({
   __esModule: true,
-  default: ({ title, children }: { title: string; children: ReactNode }) => (
-    <section aria-label={title}>
-      <h2>{title}</h2>
-      {children}
-    </section>
-  )
+  default: jest.requireActual('./biography.test-utils').MockCollapsibleBlock
 }));
 
 jest.mock('./BiographyItemEditor', () => ({
@@ -24,7 +19,7 @@ jest.mock('./BiographyItemEditor', () => ({
 }));
 
 jest.mock('./BiographyHeroEditor', () => ({
-  BiographyHeroEditor: ({ onChange, hero }: { hero: object; onChange: (next: object) => void }) => (
+  BiographyHeroEditor: ({ onChange, hero }: { hero: BiographyHero; onChange: (next: BiographyHero) => void }) => (
     <button onClick={() => onChange({ ...hero, noteText: { uk: 'Нова', en: 'New' } })}>hero</button>
   )
 }));
@@ -34,8 +29,13 @@ jest.mock('~/shared/components/edit-block-skeleton/EditBlockSkeleton', () => ({
   EditBlockSkeleton: () => <div data-testid="edit-block-skeleton" />
 }));
 
-const loadPage = (biographyContent = createBiographySections(), heroSection: object | null = createBiographyHero()) =>
-  useStore.setState({ blocks: { biography: { heroSection, biographyContent } as never }, blocksOrder: { biography: [] } });
+const loadPage = (biographyContent: BiographyYear[] = createBiographySections(), withHero = true) =>
+  useStore.setState({
+    blocks: { biography: { heroSection: withHero ? createBiographyHero() : undefined, biographyContent } },
+    blocksOrder: { biography: [] }
+  });
+
+const getYearField = (sectionName: string) => within(screen.getByRole('region', { name: sectionName })).getByLabelText('Рік');
 
 describe('BiographyEditor', () => {
   beforeEach(() => {
@@ -55,7 +55,7 @@ describe('BiographyEditor', () => {
   });
 
   it('shows an empty state when there are no hero and year sections', () => {
-    loadPage([], null);
+    loadPage([], false);
     render(<BiographyEditor />);
 
     expect(screen.getByTestId('biography-editor-empty')).toBeInTheDocument();
@@ -75,22 +75,24 @@ describe('BiographyEditor', () => {
     ]);
   });
 
-  it('edits the year label and marks the page as unsaved', () => {
+  it('edits the year label and marks the page as unsaved', async () => {
+    const user = userEvent.setup();
     loadPage();
     render(<BiographyEditor />);
 
-    fireEvent.change(screen.getAllByRole('textbox')[1], { target: { value: '1911' } });
+    await user.type(getYearField('1910'), '{Backspace}1');
 
     expect(screen.getByRole('heading', { name: '1911' })).toBeInTheDocument();
     expect(useStore.getState().isChanged).toBe(true);
     expect(useUnsavedChanges).toHaveBeenLastCalledWith(true);
   });
 
-  it.each(['item full-1', 'hero'])('saves %s changes to the store', (button) => {
+  it.each(['item full-1', 'hero'])('saves %s changes to the store', async (button) => {
+    const user = userEvent.setup();
     loadPage();
     render(<BiographyEditor />);
 
-    fireEvent.click(screen.getByText(button));
+    await user.click(screen.getByRole('button', { name: button }));
 
     expect(useStore.getState().isChanged).toBe(true);
   });
@@ -105,17 +107,19 @@ describe('BiographyEditor', () => {
     errorSpy.mockRestore();
   });
 
-  it('blocks saving while the year label is empty', () => {
+  it('blocks saving while the year label is empty', async () => {
+    const user = userEvent.setup();
     loadPage();
     render(<BiographyEditor />);
 
-    fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: ' ' } });
+    const yearField = getYearField('1900-1910');
+    await user.clear(yearField);
 
     expect(screen.getByText('Рік не може бути порожнім')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Секція без року' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Секція без року' })).toBeInTheDocument();
     expect(useStore.getState().invalidFields).toEqual({ 'biography:content': true });
 
-    fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: '1900' } });
+    await user.type(yearField, '1900');
 
     expect(useStore.getState().invalidFields).toEqual({});
   });

@@ -1,10 +1,10 @@
 import { Box } from '@mui/material';
 import { memo } from 'react';
 
-import { BiographyImageField } from './BiographyImageField';
+import { BiographyImageField, IMAGE_REQUIRED_MESSAGE } from './BiographyImageField';
 import { QUOTE_REQUIRED_MESSAGE } from './BiographyItemEditor';
 import { BiographyTextField } from './BiographyTextField';
-import { fieldErrorKey, HERO_ERROR_PREFIX } from './biographyValidation';
+import { fieldErrorKey, HERO_ERROR_PREFIX, heroTitleErrorKey } from './biographyValidation';
 import CollapsibleBlock from '~/ds-components/collapsible-block/CollapsibleBlock';
 import { CustomTextField } from '~/shared/components/design-system/text-field/TextField';
 import type { BiographyHero, LocalizedText } from '~/types/store/pages/biography';
@@ -17,7 +17,14 @@ interface BiographyHeroEditorProps {
 }
 
 const EMPTY_TEXT: LocalizedText = { uk: '', en: '' };
-const TITLE_HINT = 'Якщо поле порожнє, на сайті показується «Життєпис» («Biography» англійською)';
+// The site shows this title when the page has no saved title yet.
+const DEFAULT_HERO_TITLE: LocalizedText = { uk: 'Життєпис', en: 'Biography' };
+
+const TITLE_REQUIRED_MESSAGE = 'Заголовок не може бути порожнім';
+const OTHER_LOCALE_TITLE_MESSAGE = {
+  uk: 'Заповніть заголовок і в англійській версії',
+  en: 'Заповніть заголовок і в українській версії'
+};
 
 export const BiographyHeroEditor = memo(function BiographyHeroEditor({
   hero,
@@ -42,7 +49,15 @@ export const BiographyHeroEditor = memo(function BiographyHeroEditor({
       }
     });
 
+  const otherLocale = locale === 'uk' ? 'en' : 'uk';
+  const getTitleError = () => {
+    if (errors.has(heroTitleErrorKey(locale))) return TITLE_REQUIRED_MESSAGE;
+    if (errors.has(heroTitleErrorKey(otherLocale))) return OTHER_LOCALE_TITLE_MESSAGE[locale];
+    return undefined;
+  };
+
   const hasQuoteError = errors.has(fieldErrorKey(HERO_ERROR_PREFIX, 'quote'));
+  const hasImageError = errors.has(fieldErrorKey(HERO_ERROR_PREFIX, 'image'));
 
   return (
     <CollapsibleBlock title="Початок сторінки">
@@ -51,21 +66,21 @@ export const BiographyHeroEditor = memo(function BiographyHeroEditor({
           title="Заголовок"
           label="Заголовок"
           multiline={false}
-          hint={TITLE_HINT}
-          value={hero.title?.[locale]}
-          onChange={(value) => onChange({ ...hero, title: withLocale(hero.title, value) })}
+          value={(hero.title ?? DEFAULT_HERO_TITLE)[locale]}
+          errorMessage={getTitleError()}
+          onChange={(value) => onChange({ ...hero, title: { ...(hero.title ?? DEFAULT_HERO_TITLE), [locale]: value } })}
         />
         <BiographyTextField
           title="Текст цитати"
           label="Текст цитати"
-          value={hero.quote?.text[locale]}
+          value={hero.quote?.text?.[locale]}
           errorMessage={hasQuoteError ? QUOTE_REQUIRED_MESSAGE : undefined}
           onChange={(value) => updateQuote('text', value)}
         />
         <BiographyTextField
           title="Підпис до цитати"
           label="Текст підпису"
-          value={hero.quote?.source[locale]}
+          value={hero.quote?.source?.[locale]}
           onChange={(value) => updateQuote('source', value)}
         />
         <BiographyImageField
@@ -74,19 +89,20 @@ export const BiographyHeroEditor = memo(function BiographyHeroEditor({
           image={hero.image}
           locale={locale}
           showCaption={false}
+          errorMessage={hasImageError ? IMAGE_REQUIRED_MESSAGE : undefined}
           onChange={(image) => onChange({ ...hero, image })}
         />
         <BiographyTextField
           title="Підпис до фото"
           label="Текст підпису"
-          value={hero.image.caption?.mainText[locale]}
+          value={hero.image.caption?.mainText?.[locale]}
           onChange={(value) => updateCaption('mainText', value)}
         />
         <BiographyTextField
           title="Роки під фото"
           label="Роки"
           multiline={false}
-          value={hero.image.caption?.yearText[locale]}
+          value={hero.image.caption?.yearText?.[locale]}
           onChange={(value) => updateCaption('yearText', value)}
         />
         <CustomTextField

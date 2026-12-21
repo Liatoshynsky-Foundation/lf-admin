@@ -1,3 +1,6 @@
+import { Box, FormHelperText } from '@mui/material';
+
+import { PAGE_IDS } from '~/constants/pageBlocks';
 import { ImageContent } from '~/shared/components/block/content-types/image-content/ImageContent';
 import type { ImageContentItem } from '~/types/blocks/contentTypes';
 import type { CropResult } from '~/types/common';
@@ -16,8 +19,11 @@ interface BiographyImageFieldProps<T extends ImageWithCaption> {
   image: T;
   locale: 'uk' | 'en';
   showCaption?: boolean;
+  errorMessage?: string;
   onChange: (next: T) => void;
 }
+
+export const IMAGE_REQUIRED_MESSAGE = 'Додайте зображення';
 
 const EMPTY_CAPTION = { uk: '', en: '' };
 
@@ -27,6 +33,7 @@ export const BiographyImageField = <T extends ImageWithCaption>({
   image,
   locale,
   showCaption = true,
+  errorMessage,
   onChange
 }: BiographyImageFieldProps<T>) => {
   const caption = showCaption ? (image.caption ?? EMPTY_CAPTION) : EMPTY_CAPTION;
@@ -45,5 +52,10 @@ export const BiographyImageField = <T extends ImageWithCaption>({
     onChange({ ...image, src, alt, crop, ...(isCaptionChanged && { caption: next.value.caption }) });
   };
 
-  return <ImageContent item={item} locale={locale} pageId="biography" blockId={id} onChange={handleChange} />;
+  return (
+    <Box>
+      <ImageContent item={item} locale={locale} pageId={PAGE_IDS.BIOGRAPHY} blockId={id} onChange={handleChange} />
+      {errorMessage && <FormHelperText error>{errorMessage}</FormHelperText>}
+    </Box>
+  );
 };
