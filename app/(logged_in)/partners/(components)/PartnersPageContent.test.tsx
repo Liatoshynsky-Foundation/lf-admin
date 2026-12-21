@@ -41,8 +41,8 @@ const emptyPartner: PartnerRecord = {
   url: ''
 };
 
-const setHookState = (items: PartnerRecord[] | null, loading = false) =>
-  mockUsePartnerItems.mockReturnValue({ items, loading, error: undefined });
+const setHookState = (items: PartnerRecord[] | null, loading = false, error?: Error) =>
+  mockUsePartnerItems.mockReturnValue({ items, loading, error });
 
 describe('PartnersPageContent', () => {
   beforeEach(() => {
@@ -60,7 +60,7 @@ describe('PartnersPageContent', () => {
   });
 
   it('shows the error message when loading fails', () => {
-    setHookState(null);
+    setHookState(null, false, new Error('Network error'));
 
     render(<PartnersPageContent />);
 
@@ -96,6 +96,18 @@ describe('PartnersPageContent', () => {
     expect(within(second).getByText('Партнер 2')).toBeInTheDocument();
   });
 
+  it('uses a fallback image description when the Ukrainian one is empty', () => {
+    setHookState([
+      { ...filledPartner, alt: { uk: '', en: 'Fund logo' } },
+      { ...filledPartner, id: 'partner-3', alt: { uk: '', en: '' } }
+    ]);
+
+    render(<PartnersPageContent />);
+
+    expect(screen.getByRole('img', { name: 'Fund logo' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Партнер 2' })).toBeInTheDocument();
+  });
+  
   it('shows placeholders for empty fields without filling them in', () => {
     setHookState([emptyPartner]);
 
@@ -108,7 +120,7 @@ describe('PartnersPageContent', () => {
       ['Посилання', 'Наприклад: https://example.org']
     ];
 
-    expect(within(screen.getByTestId('partner-logo')).getByText('Оберіть або завантажте логотип')).toBeInTheDocument();
+    expect(record.getByText('Оберіть або завантажте логотип')).toBeInTheDocument();
     expect(record.queryByRole('img')).not.toBeInTheDocument();
     fields.forEach(([label, placeholder]) => {
       const field = record.getByLabelText(label);

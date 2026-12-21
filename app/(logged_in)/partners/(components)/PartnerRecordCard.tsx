@@ -19,9 +19,14 @@ export const PartnerRecordCard = ({ record, index }: PartnerRecordCardProps) => 
     </Typography>
     <Box sx={styles.logoField}>
       <Typography variant="body2">{PARTNER_FIELDS.logo.label}</Typography>
-      <Box sx={styles.logoPreview} data-testid="partner-logo">
+      <Box sx={styles.logoPreview}>
         {record.logo ? (
-          <Box component="img" src={record.logo} alt={record.alt.uk} sx={styles.logoImage} />
+          <Box
+            component="img"
+            src={record.logo}
+            alt={record.alt.uk || record.alt.en || getPartnerRecordTitle(index)}
+            sx={styles.logoImage}
+          />
         ) : (
           <Typography variant="body2">{PARTNER_FIELDS.logo.placeholder}</Typography>
         )}
