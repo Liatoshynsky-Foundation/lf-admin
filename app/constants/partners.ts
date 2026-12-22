@@ -37,3 +37,23 @@ export const PARTNER_ALT_FIELDS: ReadonlyArray<{ locale: PartnerLocale; label: s
   { locale: 'uk', label: 'Опис зображення (українською)', placeholder: 'Опишіть зображення українською' },
   { locale: 'en', label: 'Опис зображення (англійською)', placeholder: 'Опишіть зображення англійською' }
 ];
+
+export const PARTNER_FIELD_MESSAGES = {
+  altReminder: {
+    uk: 'Додайте опис зображення українською.',
+    en: 'Додайте опис зображення англійською.'
+  },
+  logoUnavailable: 'Зображення більше не доступне в медіабібліотеці. Оберіть інше зображення.',
+  urlTooLong: `Посилання не може перевищувати ${PARTNER_URL_MAX_LENGTH} символів.`,
+  urlInvalid: 'Введіть коректне посилання, наприклад https://example.org.'
+} satisfies {
+  altReminder: Record<PartnerLocale, string>;
+  logoUnavailable: string;
+  urlTooLong: string;
+  urlInvalid: string;
+};
+
+export const PARTNER_LOGO_BUTTONS = {
+  select: 'Обрати логотип',
+  change: 'Змінити логотип'
+} as const;
