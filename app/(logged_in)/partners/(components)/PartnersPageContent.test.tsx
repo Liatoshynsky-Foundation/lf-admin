@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import PartnersPageContent from './PartnersPageContent';
-import { PARTNERS_ERROR, PARTNERS_LOADING, PARTNERS_PAGE_TITLE } from '~/constants/partners';
+import { PARTNERS_EMPTY_MESSAGE, PARTNERS_ERROR, PARTNERS_LOADING, PARTNERS_PAGE_TITLE } from '~/constants/partners';
 import type { PartnerRecord } from '~/shared/hooks/use-partner-items/usePartnerItems';
 import { useStore } from '~/store';
 
@@ -71,12 +71,13 @@ describe('PartnersPageContent', () => {
     expect(screen.queryByTestId('partners-list')).not.toBeInTheDocument();
   });
 
-  it('shows an empty list when there are no saved partners', () => {
+  it('shows an empty state message when there are no saved partners', () => {
     setHookState([]);
 
     render(<PartnersPageContent />);
 
     expect(screen.getByRole('heading', { name: PARTNERS_PAGE_TITLE })).toBeInTheDocument();
+    expect(screen.getByText('Партнерів ще немає.')).toBeInTheDocument();
     expect(screen.getByTestId('partners-list')).toBeEmptyDOMElement();
   });
 
@@ -94,6 +95,7 @@ describe('PartnersPageContent', () => {
     expect(firstRecord.getByLabelText('Опис зображення (англійською)')).toHaveValue('Fund logo');
     expect(firstRecord.getByLabelText('Посилання')).toHaveValue('https://fund.example.org');
     expect(within(second).getByText('Партнер 2')).toBeInTheDocument();
+    expect(screen.queryByText(PARTNERS_EMPTY_MESSAGE)).not.toBeInTheDocument();
   });
 
   it('uses a fallback image description when the Ukrainian one is empty', () => {

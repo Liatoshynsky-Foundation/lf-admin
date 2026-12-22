@@ -4,7 +4,7 @@ import { Box, Typography } from '@mui/material';
 
 import { PartnerRecordCard } from './PartnerRecordCard';
 import { styles } from './PartnersPageContent.styles';
-import { PARTNERS_ERROR, PARTNERS_LOADING, PARTNERS_PAGE_TITLE } from '~/constants/partners';
+import { PARTNERS_EMPTY_MESSAGE, PARTNERS_ERROR, PARTNERS_LOADING, PARTNERS_PAGE_TITLE } from '~/constants/partners';
 import CollapsibleBlock from '~/ds-components/collapsible-block/CollapsibleBlock';
 import { ContentPageLayout } from '~/shared/components/content-page-layout/ContentPageLayout';
 import { EmptyState } from '~/shared/components/empty-state';
@@ -32,6 +32,11 @@ const PartnersPageContent = () => {
   return (
     <ContentPageLayout title={<Typography variant="h4">{PARTNERS_PAGE_TITLE}</Typography>} showBackButton={false}>
       <CollapsibleBlock title={PARTNERS_PAGE_TITLE} defaultExpanded>
+        {items.length === 0 && (
+          <Typography variant="body2" color="text.secondary">
+            {PARTNERS_EMPTY_MESSAGE}
+          </Typography>
+        )}
         <Box sx={styles.list} data-testid="partners-list">
           {items.map((record, index) => (
             <PartnerRecordCard key={record.id} record={record} index={index} />

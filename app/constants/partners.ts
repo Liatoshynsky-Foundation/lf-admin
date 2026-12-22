@@ -14,6 +14,8 @@ export type PartnerLocale = 'uk' | 'en';
 
 export const PARTNERS_PAGE_TITLE = 'Партнери';
 
+export const PARTNERS_EMPTY_MESSAGE = 'Партнерів ще немає.';
+
 export const getPartnerRecordTitle = (index: number) => `Партнер ${index + 1}`;
 
 export const PARTNERS_LOADING = {
