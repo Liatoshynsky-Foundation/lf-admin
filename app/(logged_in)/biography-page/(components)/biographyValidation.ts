@@ -50,8 +50,7 @@ const getItemErrors = (item: BiographyItem, prefix: string, locale: Locale): str
 const getHeroErrors = (hero: BiographyHero | undefined, locale: Locale): string[] => {
   if (!hero) return [];
 
-  const { title } = hero;
-  const titleErrors = title ? LOCALES.filter((lang) => isBlank(title[lang])).map(heroTitleErrorKey) : [];
+  const titleErrors = LOCALES.filter((lang) => isBlank(hero.title?.[lang])).map(heroTitleErrorKey);
 
   return [
     ...titleErrors,

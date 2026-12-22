@@ -31,7 +31,7 @@ describe('BiographyHeroEditor', () => {
   it('shows the hero fields for the current locale', () => {
     renderHero();
 
-    expect(screen.getByRole('region', { name: 'Початок сторінки' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Вступна секція' })).toBeInTheDocument();
     expect(screen.getByLabelText('Текст цитати')).toHaveValue('Quote');
     expect(screen.getByLabelText('Роки під фото')).toHaveValue('1960s');
     expect(screen.getByRole('button', { name: 'Головне фото: /hero.jpg' })).toBeInTheDocument();
@@ -85,22 +85,6 @@ describe('BiographyHeroEditor', () => {
       2,
       expect.objectContaining({ biographyText: { uk: createDocNode('Текст'), en: createDocNode('Новий текст') } })
     );
-  });
-
-  it('shows the default title when the page has no saved title', () => {
-    const { title: _title, ...heroWithoutTitle } = createBiographyHero();
-    renderHero(heroWithoutTitle, new Set(), 'uk');
-
-    expect(screen.getByLabelText('Заголовок')).toHaveValue('Життєпис');
-  });
-
-  it('keeps the other language title when the title is edited for the first time', async () => {
-    const { title: _title, ...heroWithoutTitle } = createBiographyHero();
-    const { onChange, user } = renderHero(heroWithoutTitle);
-
-    await user.type(screen.getByLabelText('Заголовок'), '!');
-
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ title: { uk: 'Життєпис', en: 'Biography!' } }));
   });
 
   it.each([

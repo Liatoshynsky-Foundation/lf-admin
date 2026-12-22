@@ -9,6 +9,8 @@ import type { BiographyHero, BiographyItem, BiographyYear } from '~/types/store/
 const PAGE_ID = PAGE_IDS.BIOGRAPHY;
 const EMPTY_SECTIONS: BiographyYear[] = [];
 
+export const DEFAULT_HERO_TITLE = { uk: 'Життєпис', en: 'Biography' };
+
 type PageBlocks = Record<string, unknown>;
 
 const getSections = (blocks?: PageBlocks) =>
@@ -48,16 +50,21 @@ export const useBiographyContent = () => {
   const sections = getSections(pageBlocks);
   const hero = pageBlocks?.heroSection as BiographyHero | undefined;
 
+  const isHeroTitleMissing = Boolean(hero && !hero.title);
+  const needsInit = hasMissingIds(sections) || isHeroTitleMissing;
+
   useEffect(() => {
-    if (!hasMissingIds(sections)) return;
+    if (!needsInit) return;
 
     const { blocks, originalBlocks } = useStore.getState();
-    const biographyContent = withIds(sections);
-    const withContent = (pages: typeof blocks) =>
-      ({ ...pages, [PAGE_ID]: { ...pages[PAGE_ID], biographyContent } }) as typeof blocks;
+    const changes: PageBlocks = { biographyContent: withIds(sections) };
+    if (hero && isHeroTitleMissing) changes.heroSection = { ...hero, title: DEFAULT_HERO_TITLE };
 
-    useStore.setState({ blocks: withContent(blocks), originalBlocks: withContent(originalBlocks) });
-  }, [sections]);
+    const withChanges = (pages: typeof blocks) =>
+      ({ ...pages, [PAGE_ID]: { ...pages[PAGE_ID], ...changes } }) as typeof blocks;
+
+    useStore.setState({ blocks: withChanges(blocks), originalBlocks: withChanges(originalBlocks) });
+  }, [needsInit, sections, hero, isHeroTitleMissing]);
 
   const updateYearTitle = useCallback(
     (sectionIndex: number, yearTitle: string) => updateSection(sectionIndex, (section) => ({ ...section, yearTitle })),
@@ -76,7 +83,7 @@ export const useBiographyContent = () => {
   const updateHero = useCallback((nextHero: BiographyHero) => updatePageBlocks({ heroSection: nextHero }), []);
 
   return {
-    isLoaded: pageBlocks !== undefined && !hasMissingIds(sections),
+    isLoaded: pageBlocks !== undefined && !needsInit,
     hero,
     sections,
     updateHero,

@@ -47,9 +47,9 @@ describe('getBiographyErrors', () => {
     expect(getBiographyErrors([], 'uk', hero)).toEqual(new Set([heroTitleErrorKey('en')]));
   });
 
-  it('accepts a hero without a saved title', () => {
+  it('flags both title languages when the hero has no title', () => {
     const { title: _title, ...hero } = createBiographyHero();
 
-    expect(getBiographyErrors([], 'uk', hero).size).toBe(0);
+    expect(getBiographyErrors([], 'uk', hero)).toEqual(new Set([heroTitleErrorKey('uk'), heroTitleErrorKey('en')]));
   });
 });

@@ -17,8 +17,6 @@ interface BiographyHeroEditorProps {
 }
 
 const EMPTY_TEXT: LocalizedText = { uk: '', en: '' };
-// The site shows this title when the page has no saved title yet.
-const DEFAULT_HERO_TITLE: LocalizedText = { uk: 'Життєпис', en: 'Biography' };
 
 const TITLE_REQUIRED_MESSAGE = 'Заголовок не може бути порожнім';
 const OTHER_LOCALE_TITLE_MESSAGE = {
@@ -60,15 +58,15 @@ export const BiographyHeroEditor = memo(function BiographyHeroEditor({
   const hasImageError = errors.has(fieldErrorKey(HERO_ERROR_PREFIX, 'image'));
 
   return (
-    <CollapsibleBlock title="Початок сторінки">
+    <CollapsibleBlock title="Вступна секція">
       <Box display="flex" flexDirection="column" gap="32px" data-testid="biography-hero-editor">
         <BiographyTextField
           title="Заголовок"
           label="Заголовок"
           multiline={false}
-          value={(hero.title ?? DEFAULT_HERO_TITLE)[locale]}
+          value={hero.title?.[locale]}
           errorMessage={getTitleError()}
-          onChange={(value) => onChange({ ...hero, title: { ...(hero.title ?? DEFAULT_HERO_TITLE), [locale]: value } })}
+          onChange={(value) => onChange({ ...hero, title: withLocale(hero.title, value) })}
         />
         <BiographyTextField
           title="Текст цитати"

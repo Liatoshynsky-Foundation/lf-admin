@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 
 import { createBiographyHero, createBiographySections } from './biography.fixtures';
-import { useBiographyContent } from './useBiographyContent';
+import { DEFAULT_HERO_TITLE, useBiographyContent } from './useBiographyContent';
 import { useStore } from '~/store';
 import type { BiographyBlocksMap, BiographyYear, ExcerptSection } from '~/types/store/pages/biography';
 
@@ -86,6 +86,19 @@ describe('useBiographyContent', () => {
       ...section.items.map((item) => item.id)
     ]);
     expect(idsAfterEdit).toEqual(ids);
+  });
+
+  it('adds the default hero title once on load without marking the page as changed', () => {
+    const { title: _title, ...heroWithoutTitle } = createBiographyHero();
+    const pageBlocks: BiographyBlocksMap = { heroSection: heroWithoutTitle, biographyContent: createBiographySections() };
+    useStore.setState({ blocks: { biography: pageBlocks }, originalBlocks: { biography: pageBlocks } });
+
+    const { result } = renderHook(() => useBiographyContent());
+
+    expect(result.current.isLoaded).toBe(true);
+    expect(result.current.hero?.title).toEqual(DEFAULT_HERO_TITLE);
+    expect(useStore.getState().originalBlocks.biography.heroSection?.title).toEqual(DEFAULT_HERO_TITLE);
+    expect(useStore.getState().isChanged).toBe(false);
   });
 
   it('marks the page as unchanged when the value is changed back', () => {
