@@ -1,0 +1,321 @@
+{
+  "intro": {
+    "quoteText": {
+      "uk": [
+        "Ви дуже добре сприймаєте музику, дуже тонко її відчуваєте, і я переконаний, що під час другого прослуховування ви значно більше почуєте того, що існує «за нотами». Адже, зрештою, ноти — це лише «ноти», майстерність і т. п., але ви ж прекрасно знаєте, що в більшості музичних творів є ще й дещо «за нотами»."
+      ],
+      "en": [
+        "You perceive music very well, you feel it very subtly, and I am convinced that during the second listening you will hear much more of what exists \"behind the notes\". After all, notes are just \"notes\", skill, etc., but you know very well that in most musical works there is also something \"behind the notes\"."
+      ]
+    },
+    "quoteSource": {
+      "uk": [
+        "Борис Лятошинський"
+      ],
+      "en": [
+        "Borys Liatoshynsky"
+      ]
+    },
+    "text": {
+      "uk": [
+        "**Ласкаво просимо на сайт Фундації Лятошинського!** Ми досліджуємо, зберігаємо та представляємо спадщину Бориса Лятошинського (1895–1968) — одного з найвизначніших українських композиторів ХХ століття, творчість і педагогічна діяльність якого вплинули на розвиток української класичної музики та зберігають своє значення до сьогодні.",
+        "Ми сприяємо виконанню та виданню творів Лятошинського, працюємо з архівом композитора, створюємо дослідницькі й освітні проєкти. Спадщина Лятошинського відкриває ширшу історію української музики та дає змогу побачити її як невіддільну частину європейської культури."
+      ],
+      "en": [
+        "**Welcome to the Liatoshynsky Foundation website!** We research, preserve, and present the legacy of Borys Liatoshynsky (1895–1968), one of the most significant Ukrainian composers of the twentieth century, whose music and teaching shaped the development of Ukrainian art music and remain influential today.",
+        "We support the performance and publication of Liatoshynsky’s works, engage with the composer’s archive, and develop research and educational projects. Liatoshynsky’s legacy opens onto the broader history of Ukrainian music and allows us to see it as an integral part of European culture."
+      ]
+    },
+    "image": {
+      "file": "main-foundation-section.jpg",
+      "alt": {
+        "uk": "Команда Фундації Лятошинського",
+        "en": "The Liatoshynsky Foundation team"
+      }
+    }
+  },
+  "biography": {
+    "shortText": {
+      "uk": [
+        "Життя і творчість Бориса Лятошинського — історія права залишатися собою у складні часи."
+      ],
+      "en": [
+        "The life and work of Borys Liatoshynsky tell a story of the right to remain oneself in difficult times."
+      ]
+    },
+    "text": {
+      "uk": [
+        "Чому Борис Лятошинський став одним із **найвизначніших українських композиторів ХХ століття?** Як змінювалася його музика разом із ним самим і часом, у якому він жив? Життя композитора неможливо відокремити від його творчості. Особисті обставини, історичні події, мистецькі пошуки, успіхи й заборони позначалися на його рішеннях і музиці. Водночас творчість Лятошинського — від ранніх модерністських експериментів до пізніх симфоній — розповідає про нього самого і про епоху, в якій він жив, не менше, ніж факти його біографії. Тут ви знайдете документовану історію життя і творчості Бориса Лятошинського — його музики, виборів і часу."
+      ],
+      "en": [
+        "Why did Borys Liatoshynsky become one of **the most significant Ukrainian composers of the twentieth century?** How did his music change along with him and the times in which he lived? The composer’s life cannot be separated from his creative work. Personal circumstances, historical events, artistic exploration, successes, and restrictions all shaped his choices and his music. At the same time, Liatoshynsky’s music—from his early modernist experiments to his late symphonies—tells us as much about the composer himself and the era in which he lived as the facts of his biography do. Here you will find a documented account of Borys Liatoshynsky’s life and work—his music, his choices, and his times."
+      ]
+    }
+  },
+  "gallery": {
+    "photos": [
+      {
+        "file": "main-biography-gallery-1.png",
+        "alt": {
+          "uk": "Портрет Бориса Лятошинського, 1910-ті роки",
+          "en": "Portrait of Borys Liatoshynsky, 1910s"
+        },
+        "caption": {
+          "uk": [
+            "1910-ті",
+            "Борис Лятошинський"
+          ],
+          "en": [
+            "1910s",
+            "Borys Liatoshynsky"
+          ]
+        }
+      },
+      {
+        "file": "main-biography-gallery-2.png",
+        "alt": {
+          "uk": "Борис Лятошинський у молоді роки",
+          "en": "Borys Liatoshynsky in his youth"
+        },
+        "caption": {
+          "uk": [
+            "1910-ті",
+            "Борис Лятошинський"
+          ],
+          "en": [
+            "1910s",
+            "Borys Liatoshynsky"
+          ]
+        }
+      },
+      {
+        "file": "main-biography-gallery-3.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-4.png",
+        "alt": {
+          "uk": "Борис Лятошинський у 1950-х роках",
+          "en": "Borys Liatoshynsky in the 1950s"
+        },
+        "caption": {
+          "uk": [
+            "1950-ті",
+            "Борис Лятошинський"
+          ],
+          "en": [
+            "1950s",
+            "Borys Liatoshynsky"
+          ]
+        }
+      },
+      {
+        "file": "main-biography-gallery-5.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-6.png",
+        "alt": {
+          "uk": "Борис Лятошинський сидить на лавці в Празі",
+          "en": "Borys Liatoshynsky sitting on a bench in Prague"
+        },
+        "caption": {
+          "uk": [
+            "1950-ті",
+            "Борис Лятошинський (сидить на лавці) у Празі"
+          ],
+          "en": [
+            "1950s",
+            "Borys Liatoshynsky (sitting on a bench) in Prague"
+          ]
+        }
+      },
+      {
+        "file": "main-biography-gallery-7.png",
+        "alt": {
+          "uk": "Борис Лятошинський з котами на дачі в Ворзелі",
+          "en": "Borys Liatoshynsky with cats at his summer house in Vorzel"
+        },
+        "caption": {
+          "uk": [
+            "1960-ті",
+            "Борис Лятошинський з котами на дачі в Ворзелі."
+          ],
+          "en": [
+            "1960s",
+            "Borys Liatoshynsky with cats at his summer house in Vorzel"
+          ]
+        }
+      },
+      {
+        "file": "main-biography-gallery-8.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-9.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-10.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-11.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-12.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-13.png",
+        "alt": {
+          "uk": "Борис Лятошинський з Ігорем Белзою на дачі",
+          "en": "Borys Liatoshynsky with Igor Belza at the summer house"
+        },
+        "caption": {
+          "uk": [
+            "1950-ті",
+            "Борис Лятошинський з Ігорем Белзою на дачі"
+          ],
+          "en": [
+            "1950s",
+            "Borys Liatoshynsky with Igor Belza at the summer house"
+          ]
+        }
+      },
+      {
+        "file": "main-biography-gallery-14.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-15.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-16.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-17.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-18.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-19.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      },
+      {
+        "file": "main-biography-gallery-20.png",
+        "alt": {
+          "uk": "Архівне фото Бориса Лятошинського",
+          "en": "Archival photograph of Borys Liatoshynsky"
+        }
+      }
+    ]
+  },
+  "music": {
+    "text": {
+      "uk": [
+        "Борис Лятошинський писав музику майже все життя і працював у найрізноманітніших жанрах — створював симфонії, опери, камерні, фортепіанні та хорові твори, музику до театральних вистав і кіно. Його музика так само різноманітна за змістом і музичною мовою — від особистого й ліричного до відгуків на події свого часу.",
+        "Тут зібрано інформацію про твори композитора, ноти, аудіозаписи та коментарі до них."
+      ],
+      "en": [
+        "Borys Liatoshynsky composed music throughout most of his life and worked in a remarkably wide range of genres, including symphonies, operas, chamber, piano, and choral works, as well as incidental music for the theatre and film scores. His music is equally diverse in its subject matter and musical language, ranging from the personal and lyrical to responses to the events of his time.",
+        "Here you will find information about the composer’s works, scores, recordings, and accompanying commentary."
+      ]
+    }
+  },
+  "events": {
+    "text": {
+      "uk": [
+        "Де і коли звучить музика Бориса Лятошинського? Що відбувається навколо його творчості та спадщини? Тут ми збираємо інформацію про концерти, фестивалі, виставки, лекції та інші події, пов’язані з Лятошинським, а також розповідаємо про заходи Фундації, наших друзів і партнерів."
+      ],
+      "en": [
+        "Where and when is Borys Liatoshynsky’s music being performed? What is happening around his music and legacy? Here we bring together information about concerts, festivals, exhibitions, lectures, and other events related to Liatoshynsky, as well as events organised by the Foundation, our friends, and partners."
+      ]
+    }
+  },
+  "news": {
+    "text": {
+      "uk": [
+        "Концерти й фестивалі, нові видання та записи, дослідження, виставки, зустрічі й інші проєкти — тут ми розповідаємо про те, над чим працює Фундація і що відбувається навколо спадщини Бориса Лятошинського."
+      ],
+      "en": [
+        "Concerts and festivals, new publications and recordings, research, exhibitions, meetings, and other projects—here we share what the Foundation is working on and what is happening around the legacy of Borys Liatoshynsky."
+      ]
+    }
+  },
+  "archive": {
+    "quoteText": {
+      "uk": [
+        "У моєму кабінеті тепер абсолютно тихо."
+      ],
+      "en": [
+        "It is now absolutely quiet in my study."
+      ]
+    },
+    "quoteSource": {
+      "uk": [
+        "Лист Бориса Лятошинського Рейнгольду Глієру.",
+        "26 березня 1939. Київ"
+      ],
+      "en": [
+        "Letter from Borys Liatoshynsky to Reinhold Glière.",
+        "26 March 1939. Kyiv"
+      ]
+    }
+  },
+  "partners": {
+    "text": {
+      "uk": [
+        "Проєкти Фундації реалізуються у співпраці з музикантами, дослідниками, культурними інституціями, видавництвами та іншими партнерами в Україні й за кордоном. Ми відкриті до нових професійних партнерств і спільних проєктів, пов’язаних із дослідженням, виконанням і виданням музики Бориса Лятошинського."
+      ],
+      "en": [
+        "The Foundation’s projects are developed in collaboration with musicians, researchers, cultural institutions, publishers, and other partners in Ukraine and abroad. We are open to new professional partnerships and collaborative projects related to the research, performance, and publication of Borys Liatoshynsky’s music."
+      ]
+    }
+  }
+}
