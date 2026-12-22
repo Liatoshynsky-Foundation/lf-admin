@@ -9,3 +9,31 @@ export const PARTNERS_VALIDATION_MESSAGES = {
   urlInvalid: 'Посилання має починатися з http:// або https://',
   logoInvalid: 'Некоректне посилання на логотип'
 } as const;
+
+export type PartnerLocale = 'uk' | 'en';
+
+export const PARTNERS_PAGE_TITLE = 'Партнери';
+
+export const PARTNERS_EMPTY_MESSAGE = 'Партнерів ще немає.';
+
+export const getPartnerRecordTitle = (index: number) => `Партнер ${index + 1}`;
+
+export const PARTNERS_LOADING = {
+  title: 'Завантаження партнерів',
+  description: 'Зачекайте, поки завершиться запит.'
+} as const;
+
+export const PARTNERS_ERROR = {
+  title: 'Помилка завантаження партнерів',
+  description: 'Не вдалося завантажити інформацію про партнерів. Оновіть сторінку, щоб спробувати ще раз.'
+} as const;
+
+export const PARTNER_FIELDS = {
+  logo: { label: 'Логотип', placeholder: 'Оберіть або завантажте логотип' },
+  url: { label: 'Посилання', placeholder: 'Наприклад: https://example.org' }
+} as const;
+
+export const PARTNER_ALT_FIELDS: ReadonlyArray<{ locale: PartnerLocale; label: string; placeholder: string }> = [
+  { locale: 'uk', label: 'Опис зображення (українською)', placeholder: 'Опишіть зображення українською' },
+  { locale: 'en', label: 'Опис зображення (англійською)', placeholder: 'Опишіть зображення англійською' }
+];
