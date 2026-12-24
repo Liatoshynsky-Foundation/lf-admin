@@ -27,8 +27,13 @@ describe('hasHomePageErrors', () => {
     ['the English text is empty', ({ HomeNews }) => (HomeNews.text = createLocalizedDoc('Новини', ''))],
     ['the archive quote is empty', ({ HomeArchive }) => (HomeArchive.quoteText = createLocalizedDoc('', ''))],
     ['the welcome photo is missing', ({ HomeIntro }) => (HomeIntro.image.src = '')],
-    ['a carousel photo is missing', ({ HomeGallery }) => (HomeGallery.photos[1].src = '')]
+    ['a carousel photo is missing', ({ HomeGallery }) => (HomeGallery.photos[1].src = '')],
+    ['the carousel has no photos', ({ HomeGallery }) => (HomeGallery.photos = [])]
   ])('returns an error when %s', (_, change) => {
     expect(hasHomePageErrors(withChanges(change))).toBe(true);
+  });
+
+  it('returns an error when the carousel block is missing', () => {
+    expect(hasHomePageErrors({ ...createHomeBlocks(), HomeGallery: undefined })).toBe(true);
   });
 });

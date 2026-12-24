@@ -19,7 +19,7 @@ export const isImageMissing = (image?: HomeImage) => !image?.src?.trim();
 const isSectionInvalid = ({ fields, hasImage, hasPhotos }: HomeSectionConfig, block: HomeBlockData = {}) =>
   fields.some(({ name, required }) => required && isTextMissing(block[name])) ||
   Boolean(hasImage && isImageMissing(block.image)) ||
-  Boolean(hasPhotos && block.photos?.some(isImageMissing));
+  Boolean(hasPhotos && (!block.photos?.length || block.photos.some(isImageMissing)));
 
 export const hasHomePageErrors = (blocks: Partial<HomeBlocksMap>) =>
   HOME_PAGE_SECTIONS.some((section) => isSectionInvalid(section, blocks[section.blockId]));
