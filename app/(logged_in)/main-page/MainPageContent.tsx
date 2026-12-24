@@ -30,14 +30,16 @@ const ALLOWED_SLUGS = new Set([
   'archive',
   'research',
   'news',
-  'biography'
+  'biography',
+  'home'
 ]);
 
 const PAGE_EDIT_ROUTES: Record<string, string> = {
   archive: '/archive-page',
   research: '/research-page',
   news: '/publications-page',
-  biography: '/biography-page'
+  biography: '/biography-page',
+  home: '/home-page'
 };
 
 export function MainPagesContent({ activeTab }: MainPagesContentProps) {
