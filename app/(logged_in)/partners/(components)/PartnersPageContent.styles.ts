@@ -39,6 +39,15 @@ export const styles = {
     maxHeight: '100%',
     objectFit: 'contain'
   },
+  logoButton: {
+    alignSelf: 'flex-start'
+  },
+  charCounter: {
+    display: 'block',
+    mt: '4px',
+    textAlign: 'right',
+    color: 'text.secondary'
+  },
   altFields: {
     display: 'grid',
     gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },

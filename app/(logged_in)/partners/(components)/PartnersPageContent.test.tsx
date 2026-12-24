@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import PartnersPageContent from './PartnersPageContent';
@@ -11,6 +11,14 @@ const mockUsePartnerItems = jest.fn();
 
 jest.mock('~/shared/hooks/use-partner-items/usePartnerItems', () => ({
   usePartnerItems: () => mockUsePartnerItems()
+}));
+
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/partners'
+}));
+
+jest.mock('~/shared/components/media-modal/MediaModal', () => ({
+  MediaModal: () => null
 }));
 
 jest.mock('~/shared/components/content-page-layout/ContentPageLayout', () => ({
@@ -109,7 +117,7 @@ describe('PartnersPageContent', () => {
     expect(screen.getByRole('img', { name: 'Fund logo' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Партнер 2' })).toBeInTheDocument();
   });
-  
+
   it('shows placeholders for empty fields without filling them in', () => {
     setHookState([emptyPartner]);
 
@@ -128,7 +136,6 @@ describe('PartnersPageContent', () => {
       const field = record.getByLabelText(label);
       expect(field).toHaveValue('');
       expect(field).toHaveAttribute('placeholder', placeholder);
-      expect(field).toHaveAttribute('readonly');
     });
   });
 
@@ -137,6 +144,19 @@ describe('PartnersPageContent', () => {
 
     render(<PartnersPageContent />);
 
-    expect(useStore.getState().dirtyPaths).toEqual({});
+    expect(useStore.getState().dirtyPaths['/partners']).toBeFalsy();
+  });
+
+  it('marks the section as unsaved after an edit and clears it when the edit is undone', () => {
+    setHookState([filledPartner]);
+
+    render(<PartnersPageContent />);
+
+    const urlField = screen.getByLabelText('Посилання');
+    fireEvent.change(urlField, { target: { value: 'https://new.example.org' } });
+    expect(useStore.getState().dirtyPaths).toEqual({ '/partners': true });
+
+    fireEvent.change(urlField, { target: { value: filledPartner.url } });
+    expect(useStore.getState().dirtyPaths['/partners']).toBeFalsy();
   });
 });
