@@ -13,6 +13,10 @@ export const PARTNERS_VALIDATION_MESSAGES = {
 export type PartnerLocale = 'uk' | 'en';
 
 export const PARTNERS_PAGE_TITLE = 'Партнери';
+export const PARTNERS_SAVE_BUTTON_LABEL = 'Зберегти зміни';
+export const PARTNERS_SAVING_BUTTON_LABEL = 'Збереження…';
+export const PARTNERS_SAVE_SUCCESS = 'Зміни збережено.';
+export const PARTNERS_SAVE_ERROR = 'Не вдалося зберегти зміни. Спробуйте ще раз.';
 
 export const PARTNERS_EMPTY_MESSAGE = 'Партнерів ще немає.';
 

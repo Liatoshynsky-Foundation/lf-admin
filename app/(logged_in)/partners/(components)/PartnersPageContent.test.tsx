@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import PartnersPageContent from './PartnersPageContent';
@@ -8,9 +8,24 @@ import type { PartnerRecord } from '~/shared/hooks/use-partner-items/usePartnerI
 import { useStore } from '~/store';
 
 const mockUsePartnerItems = jest.fn();
+const mockSavePartnerItems = jest.fn();
+const mockToastSuccess = jest.fn();
+const mockToastError = jest.fn();
 
 jest.mock('~/shared/hooks/use-partner-items/usePartnerItems', () => ({
   usePartnerItems: () => mockUsePartnerItems()
+}));
+
+jest.mock('~/shared/hooks/use-save-partner-items/useSavePartnerItems', () => ({
+  useSavePartnerItems: () => ({ savePartnerItems: mockSavePartnerItems })
+}));
+
+jest.mock('react-hot-toast', () => ({
+  __esModule: true,
+  default: {
+    success: (...args: unknown[]) => mockToastSuccess(...args),
+    error: (...args: unknown[]) => mockToastError(...args)
+  }
 }));
 
 jest.mock('next/navigation', () => ({
@@ -22,9 +37,18 @@ jest.mock('~/shared/components/media-modal/MediaModal', () => ({
 }));
 
 jest.mock('~/shared/components/content-page-layout/ContentPageLayout', () => ({
-  ContentPageLayout: ({ title, children }: { title: ReactNode; children: ReactNode }) => (
+  ContentPageLayout: ({
+    title,
+    children,
+    rightActions
+  }: {
+    title: ReactNode;
+    children: ReactNode;
+    rightActions: ReactNode;
+  }) => (
     <main>
       {title}
+      {rightActions}
       {children}
     </main>
   )
@@ -55,7 +79,7 @@ const setHookState = (items: PartnerRecord[] | null, loading = false, error?: Er
 describe('PartnersPageContent', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    useStore.setState({ dirtyPaths: {} });
+    useStore.setState({ dirtyPaths: {}, isSaving: false });
   });
 
   it('shows the loading state while the request is pending', () => {
@@ -63,6 +87,7 @@ describe('PartnersPageContent', () => {
 
     render(<PartnersPageContent />);
 
+    expect(screen.queryByRole('button', { name: 'Зберегти зміни' })).not.toBeInTheDocument();
     expect(screen.getByText(PARTNERS_LOADING.title)).toBeInTheDocument();
     expect(screen.queryByTestId('partners-list')).not.toBeInTheDocument();
   });
@@ -158,5 +183,95 @@ describe('PartnersPageContent', () => {
 
     fireEvent.change(urlField, { target: { value: filledPartner.url } });
     expect(useStore.getState().dirtyPaths['/partners']).toBeFalsy();
+  });
+
+  it('only enables save when loaded form data differs from the saved state', () => {
+    setHookState([filledPartner]);
+
+    render(<PartnersPageContent />);
+
+    const saveButton = screen.getByRole('button', { name: 'Зберегти зміни' });
+    const urlField = screen.getByLabelText('Посилання');
+
+    expect(saveButton).toBeDisabled();
+    fireEvent.change(urlField, { target: { value: 'https://changed.example.org' } });
+    expect(saveButton).toBeEnabled();
+
+    fireEvent.change(urlField, { target: { value: filledPartner.url } });
+    expect(saveButton).toBeDisabled();
+  });
+
+  it('submits the whole list and uses the successful response as the new baseline', async () => {
+    setHookState([filledPartner, emptyPartner]);
+    const savedItems = [{ ...filledPartner, url: 'https://updated.example.org' }, emptyPartner];
+    let finishSave: (items: PartnerRecord[]) => void = () => undefined;
+    mockSavePartnerItems.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishSave = resolve;
+        })
+    );
+
+    render(<PartnersPageContent />);
+
+    fireEvent.change(screen.getAllByLabelText('Посилання')[0], {
+      target: { value: 'https://updated.example.org' }
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' }));
+
+    expect(mockSavePartnerItems).toHaveBeenCalledWith([
+      { ...filledPartner, url: 'https://updated.example.org' },
+      emptyPartner
+    ]);
+    expect(screen.getByRole('button', { name: 'Збереження…' })).toBeDisabled();
+    expect(screen.getAllByLabelText('Посилання')[0]).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Збереження…' }));
+    expect(mockSavePartnerItems).toHaveBeenCalledTimes(1);
+
+    await act(async () => finishSave(savedItems));
+
+    await waitFor(() => expect(mockToastSuccess).toHaveBeenCalledWith('Зміни збережено.'));
+    expect(screen.getByRole('button', { name: 'Зберегти зміни' })).toBeDisabled();
+    expect(useStore.getState().isSaving).toBe(false);
+  });
+
+  it('keeps form changes after a failed save and allows retry', async () => {
+    setHookState([filledPartner]);
+    mockSavePartnerItems
+      .mockRejectedValueOnce(new Error('network error'))
+      .mockResolvedValueOnce([{ ...filledPartner, url: 'https://updated.example.org' }]);
+
+    render(<PartnersPageContent />);
+
+    const urlField = screen.getByLabelText('Посилання');
+    fireEvent.change(urlField, { target: { value: 'https://updated.example.org' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' }));
+
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith('Не вдалося зберегти зміни. Спробуйте ще раз.'));
+    expect(urlField).toHaveValue('https://updated.example.org');
+    expect(screen.getByRole('button', { name: 'Зберегти зміни' })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' }));
+    await waitFor(() => expect(mockSavePartnerItems).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Зберегти зміни' })).toBeDisabled());
+  });
+
+  it('highlights invalid URLs and blocks submission while allowing empty values', async () => {
+    setHookState([{ ...emptyPartner, url: 'https://old.example.org' }]);
+    mockSavePartnerItems.mockResolvedValue([emptyPartner]);
+
+    render(<PartnersPageContent />);
+
+    const urlField = screen.getByLabelText('Посилання');
+    fireEvent.change(urlField, { target: { value: 'ftp://invalid.example.org' } });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' })));
+
+    expect(urlField).toHaveAttribute('aria-invalid', 'true');
+    expect(mockSavePartnerItems).not.toHaveBeenCalled();
+
+    fireEvent.change(urlField, { target: { value: '' } });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' })));
+
+    expect(mockSavePartnerItems).toHaveBeenCalledWith([emptyPartner]);
   });
 });

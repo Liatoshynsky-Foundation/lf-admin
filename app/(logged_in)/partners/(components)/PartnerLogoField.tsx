@@ -14,9 +14,10 @@ type PartnerLogoFieldProps = Readonly<{
   logo: string;
   alt: string;
   onChange: (logo: string) => void;
+  disabled?: boolean;
 }>;
 
-export const PartnerLogoField = ({ logo, alt, onChange }: PartnerLogoFieldProps) => {
+export const PartnerLogoField = ({ logo, alt, onChange, disabled = false }: PartnerLogoFieldProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const isAvailable = useImageAvailable(logo);
 
@@ -41,11 +42,18 @@ export const PartnerLogoField = ({ logo, alt, onChange }: PartnerLogoFieldProps)
           {PARTNER_FIELD_MESSAGES.logoUnavailable}
         </Typography>
       )}
-      <Button variant="outlined" color="primary" size="small" sx={styles.logoButton} onClick={() => setIsModalOpen(true)}>
+      <Button
+        variant="outlined"
+        color="primary"
+        size="small"
+        sx={styles.logoButton}
+        onClick={() => setIsModalOpen(true)}
+        disabled={disabled}
+      >
         {logo ? PARTNER_LOGO_BUTTONS.change : PARTNER_LOGO_BUTTONS.select}
       </Button>
       <MediaModal
-        open={isModalOpen}
+        open={isModalOpen && !disabled}
         initial={{ tab: 'GALLERY' }}
         onClose={() => setIsModalOpen(false)}
         onApply={handleApply}

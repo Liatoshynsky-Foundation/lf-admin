@@ -21,11 +21,19 @@ type PartnerRecordCardProps = Readonly<{
   record: PartnerRecord;
   index: number;
   onChange: (record: PartnerRecord) => void;
+  showUrlErrors?: boolean;
+  disabled?: boolean;
 }>;
 
-export const PartnerRecordCard = ({ record, index, onChange }: PartnerRecordCardProps) => {
+export const PartnerRecordCard = ({
+  record,
+  index,
+  onChange,
+  showUrlErrors = false,
+  disabled = false
+}: PartnerRecordCardProps) => {
   const [isUrlTouched, setIsUrlTouched] = useState(false);
-  const urlError = isUrlTouched ? getPartnerUrlError(record.url) : null;
+  const urlError = isUrlTouched || showUrlErrors ? getPartnerUrlError(normalizePartnerUrl(record.url)) : null;
 
   const changeAlt = (locale: PartnerLocale, value: string) =>
     onChange({ ...record, alt: { ...record.alt, [locale]: value } });
@@ -48,6 +56,7 @@ export const PartnerRecordCard = ({ record, index, onChange }: PartnerRecordCard
         logo={record.logo}
         alt={record.alt.uk || record.alt.en || getPartnerRecordTitle(index)}
         onChange={(logo) => onChange({ ...record, logo })}
+        disabled={disabled}
       />
       <Box sx={styles.altFields}>
         {PARTNER_ALT_FIELDS.map(({ locale, label, placeholder }) => (
@@ -58,6 +67,7 @@ export const PartnerRecordCard = ({ record, index, onChange }: PartnerRecordCard
               value={record.alt[locale]}
               onChange={(event) => changeAlt(locale, sanitizePartnerAlt(event.target.value))}
               onBlur={() => changeAlt(locale, record.alt[locale].trim())}
+              disabled={disabled}
               helperText={getAltReminder(locale)}
               multiline
               fullWidth
@@ -75,6 +85,7 @@ export const PartnerRecordCard = ({ record, index, onChange }: PartnerRecordCard
         value={record.url}
         onChange={(event) => onChange({ ...record, url: event.target.value })}
         onBlur={handleUrlBlur}
+        disabled={disabled}
         error={Boolean(urlError)}
         helperText={urlError ?? undefined}
         fullWidth
