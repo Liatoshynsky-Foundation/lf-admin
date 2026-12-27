@@ -29,29 +29,12 @@ jest.mock('react-hot-toast', () => ({
 }));
 
 jest.mock('next/navigation', () => ({
-  usePathname: () => '/partners'
+  usePathname: () => '/partners',
+  useRouter: () => ({ push: jest.fn() })
 }));
 
 jest.mock('~/shared/components/media-modal/MediaModal', () => ({
   MediaModal: () => null
-}));
-
-jest.mock('~/shared/components/content-page-layout/ContentPageLayout', () => ({
-  ContentPageLayout: ({
-    title,
-    children,
-    rightActions
-  }: {
-    title: ReactNode;
-    children: ReactNode;
-    rightActions: ReactNode;
-  }) => (
-    <main>
-      {title}
-      {rightActions}
-      {children}
-    </main>
-  )
 }));
 
 jest.mock('~/ds-components/collapsible-block/CollapsibleBlock', () => ({
