@@ -76,6 +76,16 @@ const emptyPartner: PartnerRecord = {
 const setHookState = (items: PartnerRecord[] | null, loading = false, error?: Error) =>
   mockUsePartnerItems.mockReturnValue({ items, loading, error });
 
+const renderPartnersPage = (items: PartnerRecord[]) => {
+  setHookState(items);
+  return render(<PartnersPageContent />);
+};
+
+const changePartnerUrl = (value: string, index = 0) =>
+  fireEvent.change(screen.getAllByLabelText('Посилання')[index], { target: { value } });
+
+const clickSave = (label = 'Зберегти зміни') => fireEvent.click(screen.getByRole('button', { name: label }));
+
 describe('PartnersPageContent', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -105,9 +115,7 @@ describe('PartnersPageContent', () => {
   });
 
   it('shows an empty state message when there are no saved partners', () => {
-    setHookState([]);
-
-    render(<PartnersPageContent />);
+    renderPartnersPage([]);
 
     expect(screen.getByRole('heading', { name: PARTNERS_PAGE_TITLE })).toBeInTheDocument();
     expect(screen.getByText('Партнерів ще немає.')).toBeInTheDocument();
@@ -115,9 +123,7 @@ describe('PartnersPageContent', () => {
   });
 
   it('shows all fields of each partner in saved order', () => {
-    setHookState([filledPartner, emptyPartner]);
-
-    render(<PartnersPageContent />);
+    renderPartnersPage([filledPartner, emptyPartner]);
 
     const [first, second] = screen.getAllByTestId('partner-record');
     const firstRecord = within(first);
@@ -132,21 +138,17 @@ describe('PartnersPageContent', () => {
   });
 
   it('uses a fallback image description when the Ukrainian one is empty', () => {
-    setHookState([
+    renderPartnersPage([
       { ...filledPartner, alt: { uk: '', en: 'Fund logo' } },
       { ...filledPartner, id: 'partner-3', alt: { uk: '', en: '' } }
     ]);
-
-    render(<PartnersPageContent />);
 
     expect(screen.getByRole('img', { name: 'Fund logo' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Партнер 2' })).toBeInTheDocument();
   });
 
   it('shows placeholders for empty fields without filling them in', () => {
-    setHookState([emptyPartner]);
-
-    render(<PartnersPageContent />);
+    renderPartnersPage([emptyPartner]);
 
     const record = within(screen.getByTestId('partner-record'));
     const fields: Array<[string, string]> = [
@@ -165,44 +167,37 @@ describe('PartnersPageContent', () => {
   });
 
   it('does not mark the section as unsaved when the page opens', () => {
-    setHookState([filledPartner]);
-
-    render(<PartnersPageContent />);
+    renderPartnersPage([filledPartner]);
 
     expect(useStore.getState().dirtyPaths['/partners']).toBeFalsy();
   });
 
   it('marks the section as unsaved after an edit and clears it when the edit is undone', () => {
-    setHookState([filledPartner]);
+    renderPartnersPage([filledPartner]);
 
-    render(<PartnersPageContent />);
-
-    const urlField = screen.getByLabelText('Посилання');
-    fireEvent.change(urlField, { target: { value: 'https://new.example.org' } });
+    changePartnerUrl('https://new.example.org');
     expect(useStore.getState().dirtyPaths).toEqual({ '/partners': true });
 
-    fireEvent.change(urlField, { target: { value: filledPartner.url } });
+    changePartnerUrl(filledPartner.url);
     expect(useStore.getState().dirtyPaths['/partners']).toBeFalsy();
   });
 
   it('only enables save when loaded form data differs from the saved state', () => {
-    setHookState([filledPartner]);
-
-    render(<PartnersPageContent />);
+    renderPartnersPage([filledPartner]);
 
     const saveButton = screen.getByRole('button', { name: 'Зберегти зміни' });
-    const urlField = screen.getByLabelText('Посилання');
 
     expect(saveButton).toBeDisabled();
-    fireEvent.change(urlField, { target: { value: 'https://changed.example.org' } });
+    changePartnerUrl('https://changed.example.org');
     expect(saveButton).toBeEnabled();
 
-    fireEvent.change(urlField, { target: { value: filledPartner.url } });
+    changePartnerUrl(filledPartner.url);
     expect(saveButton).toBeDisabled();
   });
 
   it('submits the whole list and uses the successful response as the new baseline', async () => {
-    setHookState([filledPartner, emptyPartner]);
+    const updatedUrl = 'https://updated.example.org';
+    renderPartnersPage([filledPartner, emptyPartner]);
     const savedItems = [{ ...filledPartner, url: 'https://updated.example.org' }, emptyPartner];
     let finishSave: (items: PartnerRecord[]) => void = () => undefined;
     mockSavePartnerItems.mockImplementation(
@@ -212,20 +207,13 @@ describe('PartnersPageContent', () => {
         })
     );
 
-    render(<PartnersPageContent />);
+    changePartnerUrl(updatedUrl);
+    clickSave();
 
-    fireEvent.change(screen.getAllByLabelText('Посилання')[0], {
-      target: { value: 'https://updated.example.org' }
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' }));
-
-    expect(mockSavePartnerItems).toHaveBeenCalledWith([
-      { ...filledPartner, url: 'https://updated.example.org' },
-      emptyPartner
-    ]);
+    expect(mockSavePartnerItems).toHaveBeenCalledWith([{ ...filledPartner, url: updatedUrl }, emptyPartner]);
     expect(screen.getByRole('button', { name: 'Збереження…' })).toBeDisabled();
     expect(screen.getAllByLabelText('Посилання')[0]).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Збереження…' }));
+    clickSave('Збереження…');
     expect(mockSavePartnerItems).toHaveBeenCalledTimes(1);
 
     await act(async () => finishSave(savedItems));
@@ -236,41 +224,38 @@ describe('PartnersPageContent', () => {
   });
 
   it('keeps form changes after a failed save and allows retry', async () => {
-    setHookState([filledPartner]);
+    const updatedUrl = 'https://updated.example.org';
+    renderPartnersPage([filledPartner]);
     mockSavePartnerItems
       .mockRejectedValueOnce(new Error('network error'))
-      .mockResolvedValueOnce([{ ...filledPartner, url: 'https://updated.example.org' }]);
-
-    render(<PartnersPageContent />);
+      .mockResolvedValueOnce([{ ...filledPartner, url: updatedUrl }]);
 
     const urlField = screen.getByLabelText('Посилання');
-    fireEvent.change(urlField, { target: { value: 'https://updated.example.org' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' }));
+    changePartnerUrl(updatedUrl);
+    clickSave();
 
     await waitFor(() => expect(mockToastError).toHaveBeenCalledWith('Не вдалося зберегти зміни. Спробуйте ще раз.'));
     expect(urlField).toHaveValue('https://updated.example.org');
     expect(screen.getByRole('button', { name: 'Зберегти зміни' })).toBeEnabled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' }));
+    clickSave();
     await waitFor(() => expect(mockSavePartnerItems).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Зберегти зміни' })).toBeDisabled());
   });
 
   it('highlights invalid URLs and blocks submission while allowing empty values', async () => {
-    setHookState([{ ...emptyPartner, url: 'https://old.example.org' }]);
+    renderPartnersPage([{ ...emptyPartner, url: 'https://old.example.org' }]);
     mockSavePartnerItems.mockResolvedValue([emptyPartner]);
 
-    render(<PartnersPageContent />);
-
     const urlField = screen.getByLabelText('Посилання');
-    fireEvent.change(urlField, { target: { value: 'ftp://invalid.example.org' } });
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' })));
+    changePartnerUrl('ftp://invalid.example.org');
+    await act(async () => clickSave());
 
     expect(urlField).toHaveAttribute('aria-invalid', 'true');
     expect(mockSavePartnerItems).not.toHaveBeenCalled();
 
-    fireEvent.change(urlField, { target: { value: '' } });
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Зберегти зміни' })));
+    changePartnerUrl('');
+    await act(async () => clickSave());
 
     expect(mockSavePartnerItems).toHaveBeenCalledWith([emptyPartner]);
   });
