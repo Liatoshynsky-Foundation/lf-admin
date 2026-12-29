@@ -142,7 +142,15 @@ export const EditablePageLayout = ({
 
   const isLoading = !isMounted || queryLoading;
 
-  const content = isLoading ? renderLoadingContent() : queryError ? renderErrorContent() : children;
+  let content : React.ReactNode;
+
+  if (isLoading) {
+    content = renderLoadingContent();
+  } else if (queryError) {
+    content = renderErrorContent();
+  } else {
+    content = children;
+  }
 
   const discardChangesModalDescription =
     'Усі незбережені зміни буде втрачено. Ви впевнені, що хочете перемкнути мову без збереження?';
