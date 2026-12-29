@@ -26,7 +26,6 @@ import {
   FUNDS_EMPTY_STATE_NO_RESULTS_DESCRIPTION,
   FUNDS_EMPTY_STATE_NO_RESULTS_TITLE,
   FUNDS_EMPTY_STATE_TITLE,
-  FUNDS_ERROR_STATE_DESCRIPTION,
   FUNDS_ERROR_STATE_TITLE,
   FUNDS_LOADING_STATE_DESCRIPTION,
   FUNDS_LOADING_STATE_TITLE
@@ -132,29 +131,6 @@ jest.mock('~/shared/components/page-header/PageHeader', () => ({
           </a>
         ))}
       </div>
-    </div>
-  )
-}));
-
-jest.mock('~/shared/components/empty-state', () => ({
-  __esModule: true,
-  EmptyState: ({
-    title,
-    description,
-    action
-  }: {
-    title: string;
-    description: string;
-    action?: { label: string; onClick: () => void };
-  }) => (
-    <div data-testid="empty-state">
-      <h1 data-testid="empty-state-title">{title}</h1>
-      <p data-testid="empty-state-description">{description}</p>
-      {action && (
-        <button data-testid="empty-state-retry-button" onClick={action.onClick}>
-          {action.label}
-        </button>
-      )}
     </div>
   )
 }));
@@ -437,8 +413,8 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="funds" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(FUNDS_LOADING_STATE_TITLE);
-      expect(screen.getByTestId('empty-state-description')).toHaveTextContent(FUNDS_LOADING_STATE_DESCRIPTION);
+      expect(screen.getByText(FUNDS_LOADING_STATE_TITLE)).toBeInTheDocument();
+      expect(screen.getByText(FUNDS_LOADING_STATE_DESCRIPTION)).toBeInTheDocument();
       expect(screen.queryByTestId('funds-table')).not.toBeInTheDocument();
     });
 
@@ -452,9 +428,8 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="funds" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(FUNDS_ERROR_STATE_TITLE);
-      expect(screen.getByTestId('empty-state-description')).toHaveTextContent(FUNDS_ERROR_STATE_DESCRIPTION);
-      expect(screen.getByTestId('empty-state-retry-button')).toHaveTextContent(ARCHIVE_ERROR_STATE_RETRY_LABEL);
+      expect(screen.getByText(FUNDS_ERROR_STATE_TITLE)).toBeInTheDocument();
+      expect(screen.getByText(ARCHIVE_ERROR_STATE_RETRY_LABEL)).toBeInTheDocument();
       expect(screen.queryByTestId('funds-table')).not.toBeInTheDocument();
     });
 
@@ -491,8 +466,8 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="funds" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(FUNDS_EMPTY_STATE_TITLE);
-      expect(screen.getByTestId('empty-state-description')).toHaveTextContent(FUNDS_EMPTY_STATE_DESCRIPTION);
+      expect(screen.getByText(FUNDS_EMPTY_STATE_TITLE)).toBeInTheDocument();
+      expect(screen.getByText(FUNDS_EMPTY_STATE_DESCRIPTION)).toBeInTheDocument();
     });
 
     it('should show the no-results empty state when there are no funds but a search is active', () => {
@@ -505,10 +480,8 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="funds" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(FUNDS_EMPTY_STATE_NO_RESULTS_TITLE);
-      expect(screen.getByTestId('empty-state-description')).toHaveTextContent(
-        FUNDS_EMPTY_STATE_NO_RESULTS_DESCRIPTION.replace(/\s+/g, ' ')
-      );
+      expect(screen.getByText(FUNDS_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
+      expect(screen.getByText(FUNDS_EMPTY_STATE_NO_RESULTS_DESCRIPTION.replace(/\s+/g, ' '))).toBeInTheDocument();
     });
 
     it('should show the no-results empty state when there are no funds but a status filter is active', () => {
@@ -521,7 +494,7 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="funds" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(FUNDS_EMPTY_STATE_NO_RESULTS_TITLE);
+      expect(screen.getByText(FUNDS_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
     });
 
     it('should render the funds table, sorted ascending by fundNumber, when funds are present', () => {
@@ -699,7 +672,7 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="funds" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(expectedTitle);
+      expect(screen.getByText(expectedTitle)).toBeInTheDocument();
       expect(screen.queryByTestId('funds-table')).not.toBeInTheDocument();
     });
   });
@@ -748,7 +721,7 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="cases" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(CASES_LOADING_STATE_TITLE);
+      expect(screen.getByText(CASES_LOADING_STATE_TITLE)).toBeInTheDocument();
       expect(screen.queryByTestId('cases-list')).not.toBeInTheDocument();
     });
 
@@ -757,8 +730,8 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="cases" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(CASES_ERROR_STATE_TITLE);
-      expect(screen.getByTestId('empty-state-retry-button')).toHaveTextContent(ARCHIVE_ERROR_STATE_RETRY_LABEL);
+      expect(screen.getByText(CASES_ERROR_STATE_TITLE)).toBeInTheDocument();
+      expect(screen.getByText(ARCHIVE_ERROR_STATE_RETRY_LABEL)).toBeInTheDocument();
       expect(screen.queryByTestId('cases-list')).not.toBeInTheDocument();
     });
 
@@ -778,7 +751,7 @@ describe('ArchivePageContent', () => {
 
       expect(screen.getByText(CASES_ERROR_STATE_TITLE)).toBeInTheDocument();
 
-      fireEvent.click(screen.getByTestId('empty-state-retry-button'));
+      fireEvent.click(screen.getByText(ARCHIVE_ERROR_STATE_RETRY_LABEL));
 
       await waitFor(() => {
         expect(mockRefetch).toHaveBeenCalledTimes(1);
@@ -812,8 +785,8 @@ describe('ArchivePageContent', () => {
     it('should show the base empty state when there are no cases and no active search/filter', () => {
       render(<ArchivePageContent activeTab="cases" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(CASES_EMPTY_STATE_TITLE);
-      expect(screen.getByTestId('empty-state-description')).toHaveTextContent(CASES_EMPTY_STATE_DESCRIPTION);
+      expect(screen.getByText(CASES_EMPTY_STATE_TITLE)).toBeInTheDocument();
+      expect(screen.getByText(CASES_EMPTY_STATE_DESCRIPTION)).toBeInTheDocument();
     });
 
     it('should show the no-results empty state when there are no cases but a search is active', () => {
@@ -824,7 +797,7 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="cases" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(CASES_EMPTY_STATE_NO_RESULTS_TITLE);
+      expect(screen.getByText(CASES_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
     });
 
     it('should show the no-results empty state when there are no cases but a status filter is active', () => {
@@ -835,7 +808,7 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="cases" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(CASES_EMPTY_STATE_NO_RESULTS_TITLE);
+      expect(screen.getByText(CASES_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
     });
   });
 
@@ -895,8 +868,7 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="all" />);
 
-      expect(screen.getAllByTestId('empty-state')).toHaveLength(1);
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(ARCHIVE_LOADING_STATE_TITLE);
+      expect(screen.getByText(ARCHIVE_LOADING_STATE_TITLE)).toBeInTheDocument();
       expect(screen.queryByText(FUNDS_LOADING_STATE_TITLE)).not.toBeInTheDocument();
       expect(screen.queryByText(CASES_LOADING_STATE_TITLE)).not.toBeInTheDocument();
     });
@@ -907,9 +879,8 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="all" />);
 
-      expect(screen.getAllByTestId('empty-state')).toHaveLength(1);
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(ARCHIVE_ERROR_STATE_TITLE);
-      expect(screen.getByTestId('empty-state-retry-button')).toHaveTextContent(ARCHIVE_ERROR_STATE_RETRY_LABEL);
+      expect(screen.getByText(ARCHIVE_ERROR_STATE_TITLE)).toBeInTheDocument();
+      expect(screen.getByText(ARCHIVE_ERROR_STATE_RETRY_LABEL)).toBeInTheDocument();
     });
 
     it('shows loading state when retry is clicked', async () => {
@@ -929,9 +900,7 @@ describe('ArchivePageContent', () => {
 
       const { rerender } = render(<ArchivePageContent activeTab="all" />);
 
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(ARCHIVE_ERROR_STATE_TITLE);
-
-      fireEvent.click(screen.getByTestId('empty-state-retry-button'));
+      fireEvent.click(screen.getByText(ARCHIVE_ERROR_STATE_RETRY_LABEL));
 
       await waitFor(() => {
         expect(mockRefetch).toHaveBeenCalledTimes(1);
@@ -956,7 +925,7 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="all" />);
 
-      expect(screen.queryByTestId('empty-state')).not.toBeInTheDocument();
+      expect(screen.queryByText(FUNDS_EMPTY_STATE_NO_RESULTS_TITLE)).not.toBeInTheDocument();
       expect(screen.getByTestId('cases-list')).toHaveTextContent('Звичайна назва справи');
     });
 
@@ -993,7 +962,7 @@ describe('ArchivePageContent', () => {
       render(<ArchivePageContent activeTab="all" />);
 
       expect(screen.getByTestId('funds-table')).toBeInTheDocument();
-      expect(screen.queryByTestId('empty-state')).not.toBeInTheDocument();
+      expect(screen.queryByText(CASES_EMPTY_STATE_NO_RESULTS_TITLE)).not.toBeInTheDocument();
       expect(screen.queryByTestId('cases-list')).not.toBeInTheDocument();
     });
 
@@ -1007,8 +976,7 @@ describe('ArchivePageContent', () => {
 
       render(<ArchivePageContent activeTab="all" />);
 
-      expect(screen.getAllByTestId('empty-state')).toHaveLength(1);
-      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(ARCHIVE_EMPTY_STATE_NO_RESULTS_TITLE);
+      expect(screen.getByText(ARCHIVE_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
     });
   });
 

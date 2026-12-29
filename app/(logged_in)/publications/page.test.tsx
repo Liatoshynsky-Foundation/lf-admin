@@ -4,6 +4,7 @@ import React from 'react';
 import Page from './page';
 import { PublicationsPageContent } from './PublicationsPageContent';
 import {
+  PUBLICATIONS_EMPTY_STATE_NO_RESULTS_TITLE,
   PUBLICATIONS_ERROR_STATE_RETRY_LABEL,
   PUBLICATIONS_ERROR_STATE_TITLE,
   PUBLICATIONS_LOADING_STATE_TITLE
@@ -319,28 +320,6 @@ jest.mock('~/shared/components/dropdown-menu/ActionMenu', () => ({
     ) : null
 }));
 
-jest.mock('~/shared/components/empty-state', () => ({
-  EmptyState: ({
-    title,
-    description,
-    action
-  }: {
-    title: string;
-    description: string;
-    action?: { label: string; onClick: () => void };
-  }) => (
-    <div data-testid="empty-state">
-      <h1 data-testid="empty-state-title">{title}</h1>
-      <p data-testid="empty-state-description">{description}</p>
-      {action && (
-        <button data-testid="empty-state-retry-button" onClick={action.onClick}>
-          {action.label}
-        </button>
-      )}
-    </div>
-  )
-}));
-
 const mockRefetch = jest.fn();
 
 jest.mock('~/shared/components/page-header/PageHeader', () => ({
@@ -475,7 +454,7 @@ describe('Publications page integration', () => {
 
     render(<PublicationsPageContent activeTab="news" />);
 
-    expect(screen.getByTestId('empty-state-title')).toHaveTextContent(PUBLICATIONS_LOADING_STATE_TITLE);
+    expect(screen.getByText(PUBLICATIONS_LOADING_STATE_TITLE)).toBeInTheDocument();
   });
 
   it.each([
@@ -549,8 +528,8 @@ describe('Publications page integration', () => {
 
     render(<PublicationsPageContent activeTab="news" />);
 
-    expect(screen.getByTestId('empty-state-title')).toHaveTextContent(PUBLICATIONS_ERROR_STATE_TITLE);
-    expect(screen.getByTestId('empty-state-retry-button')).toBeInTheDocument();
+    expect(screen.getByText(PUBLICATIONS_ERROR_STATE_TITLE)).toBeInTheDocument();
+    expect(screen.getByText(PUBLICATIONS_ERROR_STATE_RETRY_LABEL)).toBeInTheDocument();
   });
 
   it('renders loading states when retry is clicked for specific active tabs', async () => {
@@ -749,8 +728,7 @@ describe('Publications page integration', () => {
 
     render(<PublicationsPageContent activeTab="all" />);
 
-    expect(screen.getByTestId('empty-state')).toBeInTheDocument();
-    expect(screen.getByTestId('empty-state-title')).toBeInTheDocument();
+    expect(screen.getByText(PUBLICATIONS_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
   });
 
   it('handles coverImage present but alt is null', () => {

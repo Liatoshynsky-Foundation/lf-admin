@@ -15,11 +15,6 @@ import {
 import { BaseRowData, ColumnDef } from '~/shared/components/table-layout/row-variants/Row.types';
 import { BaseContentStatuses } from '~/types/enums/common.enums';
 
-type EmptyStateProps = {
-  title: string;
-  description?: string;
-};
-
 type TableLayoutProps<TGroup, TSub, TPlain> = {
   data: readonly BaseRowData<TGroup, TSub, TPlain>[];
   columns: readonly ColumnDef<TGroup, TSub, TPlain>[];
@@ -102,15 +97,6 @@ jest.mock('~/shared/hooks/use-archive-case-row-actions/useArchiveCaseRowActions'
     caseRowModals: <div data-testid="mock-case-row-modals" />,
     openEditModal: jest.fn(),
   }),
-}));
-
-jest.mock('~/shared/components/empty-state', () => ({
-  EmptyState: ({ title, description }: EmptyStateProps) => (
-    <div data-testid="mock-empty-state">
-      <div data-testid="mock-empty-state-title">{title}</div>
-      <div data-testid="mock-empty-state-description">{description}</div>
-    </div>
-  )
 }));
 
 jest.mock('~/shared/components/delete-composition-modal/DeleteCompositionModal', () => ({
@@ -434,9 +420,8 @@ describe('ArchiveFundsTable', () => {
     it('should render the "not created yet" fallback when there are no funds and no active criteria', () => {
       renderComponent({ funds: [], hasActiveSearch: false, hasActiveStatusFilter: false });
 
-      expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
-      expect(screen.getByTestId('mock-empty-state-title')).toHaveTextContent(ARCHIVE_EMPTY_STATE_TITLE);
-      expect(screen.getByTestId('mock-empty-state-description')).toHaveTextContent(ARCHIVE_EMPTY_STATE_DESCRIPTION);
+      expect(screen.getByText(ARCHIVE_EMPTY_STATE_TITLE)).toBeInTheDocument();
+      expect(screen.getByText(ARCHIVE_EMPTY_STATE_DESCRIPTION)).toBeInTheDocument();
     });
 
     it.each([
@@ -445,18 +430,14 @@ describe('ArchiveFundsTable', () => {
     ])('should render the no search results fallback when $scenario', ({ hasActiveStatusFilter }) => {
       renderComponent({ funds: [], hasActiveSearch: true, hasActiveStatusFilter });
 
-      expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
-      expect(screen.getByTestId('mock-empty-state-title')).toHaveTextContent(ARCHIVE_EMPTY_STATE_NO_RESULTS_TITLE);
-      expect(screen.getByTestId('mock-empty-state-description')).toHaveTextContent(
-        ARCHIVE_EMPTY_STATE_NO_RESULTS_DESCRIPTION
-      );
+      expect(screen.getByText(ARCHIVE_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
+      expect(screen.getByText(ARCHIVE_EMPTY_STATE_NO_RESULTS_DESCRIPTION)).toBeInTheDocument();
     });
 
     it('should render the status-only fallback when only the status filter is active', () => {
       renderComponent({ funds: [], hasActiveSearch: false, hasActiveStatusFilter: true });
 
-      expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
-      expect(screen.getByTestId('mock-empty-state-title')).toHaveTextContent(ARCHIVE_EMPTY_STATE_NO_STATUS_MATCH_TITLE);
+      expect(screen.getByText(ARCHIVE_EMPTY_STATE_NO_STATUS_MATCH_TITLE)).toBeInTheDocument();
     });
   });
 

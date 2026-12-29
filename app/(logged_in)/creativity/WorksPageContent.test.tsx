@@ -37,29 +37,6 @@ jest.mock('./WorksTable', () => ({
   WorksTable: () => <div data-testid="mock-works-table" />
 }));
 
-jest.mock('~/shared/components/empty-state', () => ({
-  __esModule: true,
-  EmptyState: ({
-    title,
-    description,
-    action
-  }: {
-    title: string;
-    description: string;
-    action?: { label: string; onClick: () => void };
-  }) => (
-    <div data-testid="empty-state">
-      <h1 data-testid="empty-state-title">{title}</h1>
-      <p data-testid="empty-state-description">{description}</p>
-      {action && (
-        <button data-testid="empty-state-retry-button" onClick={action.onClick}>
-          {action.label}
-        </button>
-      )}
-    </div>
-  )
-}));
-
 jest.mock('@mui/material/ButtonBase/TouchRipple', () => {
   return function MockTouchRipple() {
     return null;
@@ -341,7 +318,7 @@ describe('WorksPageContent', () => {
 
     render(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
 
-    expect(screen.getByTestId('empty-state-title')).toHaveTextContent(WORKS_EMPTY_STATE_NO_RESULTS_TITLE);
+    expect(screen.getByText(WORKS_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
   });
 
   it('renders Loading and Error states', () => {
@@ -358,7 +335,7 @@ describe('WorksPageContent', () => {
     mockedUsePaginatedWorks.mockReturnValue(loadingResponse);
 
     const { rerender } = render(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
-    expect(screen.getByTestId('empty-state-title')).toHaveTextContent(WORKS_LOADING_STATE_TITLE);
+    expect(screen.getByText(WORKS_LOADING_STATE_TITLE)).toBeInTheDocument();
 
     const errorResponse = {
       items: [],
@@ -370,8 +347,8 @@ describe('WorksPageContent', () => {
 
     mockedUsePaginatedWorks.mockReturnValue(errorResponse);
     rerender(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
-    expect(screen.getByTestId('empty-state-title')).toHaveTextContent(WORKS_ERROR_STATE_TITLE);
-    expect(screen.getByTestId('empty-state-retry-button')).toHaveTextContent(WORKS_ERROR_STATE_RETRY_LABEL);
+    expect(screen.getByText(WORKS_ERROR_STATE_TITLE)).toBeInTheDocument();
+    expect(screen.getByText(WORKS_ERROR_STATE_RETRY_LABEL)).toBeInTheDocument();
   });
 
   it('covers sort value branches passed through to useWorksFiltering', () => {
@@ -437,7 +414,7 @@ describe('WorksPageContent', () => {
 
     render(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
 
-    expect(screen.getByTestId('empty-state-title')).toHaveTextContent(WORKS_EMPTY_STATE_TITLE);
+    expect(screen.getByText(WORKS_EMPTY_STATE_TITLE)).toBeInTheDocument();
   });
 
   it('covers fallback branch for empty/undefined search object', () => {
@@ -496,8 +473,8 @@ describe('WorksPageContent', () => {
 
     render(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
 
-    expect(screen.getByTestId('empty-state-title')).toHaveTextContent(WORKS_ERROR_STATE_TITLE);
-    expect(screen.queryByText(WORKS_LOADING_STATE_TITLE)).not.toBeInTheDocument(); //line 500
+    expect(screen.getByText(WORKS_ERROR_STATE_TITLE)).toBeInTheDocument();
+    expect(screen.queryByText(WORKS_LOADING_STATE_TITLE)).not.toBeInTheDocument();
   });
 
   it('shows loading state when retry is clicked', async () => {

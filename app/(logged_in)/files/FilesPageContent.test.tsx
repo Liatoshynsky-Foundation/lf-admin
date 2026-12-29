@@ -1,5 +1,5 @@
 import { ApolloError } from '@apollo/client';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { GraphQLError } from 'graphql';
 import React from 'react';
 import toast from 'react-hot-toast';
@@ -10,6 +10,7 @@ import {
   FILES_EMPTY_STATE_TITLE,
   FILES_ERROR_STATE_RETRY_LABEL,
   FILES_ERROR_STATE_TITLE,
+  FILES_FAVORITES_EMPTY_STATE_BUTTON,
   FILES_FAVORITES_EMPTY_STATE_TITLE,
   FILES_LOADING_STATE_TITLE,
   FILES_UNKNOWN_SECTION_LABEL,
@@ -102,13 +103,6 @@ interface FilteringToolbarProps {
 interface ViewToggleProps {
   value: string;
   onChange: (view: 'grid' | 'list') => void;
-}
-
-interface EmptyStateProps {
-  title: string;
-  description?: string;
-  icon?: React.ReactNode;
-  action?: { label: string; onClick: () => void; };
 }
 
 interface FilesCardsLayoutProps {
@@ -253,20 +247,6 @@ jest.mock('~/shared/components/view-toggle', () => ({
     <button data-testid="view-toggle" onClick={() => onChange('list')}>
       toggle
     </button>
-  )
-}));
-
-jest.mock('~/shared/components/empty-state', () => ({
-  EmptyState: ({ title, description, action }: EmptyStateProps) => (
-    <div data-testid="empty-state">
-      <span>{title}</span>
-      <span>{description}</span>
-      {action && (
-        <button data-testid="empty-state-action" onClick={action.onClick}>
-          {action.label}
-        </button>
-      )}
-    </div>
   )
 }));
 
@@ -451,8 +431,7 @@ describe('FilesPageContent', () => {
   it('renders loading state', () => {
     setupHooks({ loading: true, assets: [] });
     render(<FilesPageContent activeTab="all" />);
-    const emptyState = screen.getByTestId('empty-state');
-    expect(within(emptyState).getByText(FILES_LOADING_STATE_TITLE)).toBeInTheDocument();
+    expect(screen.getByText(FILES_LOADING_STATE_TITLE)).toBeInTheDocument();
   });
 
   it('deselects file automatically when it disappears from filtered list (coverage for 326)', () => {
@@ -590,7 +569,7 @@ describe('FilesPageContent', () => {
   it('renders error state', () => {
     setupHooks({ loading: false, error: new Error('fail'), assets: [] });
     render(<FilesPageContent activeTab="all" />);
-    expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+    expect(screen.getByText(FILES_ERROR_STATE_TITLE)).toBeInTheDocument();
     expect(screen.getByText(FILES_ERROR_STATE_RETRY_LABEL)).toBeInTheDocument();
   });
 
@@ -629,7 +608,7 @@ describe('FilesPageContent', () => {
   it('renders empty state for favorites tab without criteria', () => {
     setupHooks({ filteredFiles: [] });
     render(<FilesPageContent activeTab="favorites" />);
-    expect(screen.getByTestId('empty-state-action')).toBeInTheDocument();
+    expect(screen.getByText(FILES_FAVORITES_EMPTY_STATE_BUTTON)).toBeInTheDocument();
   });
 
   it('renders empty state with active search criteria', () => {
@@ -648,13 +627,13 @@ describe('FilesPageContent', () => {
     });
 
     render(<FilesPageContent activeTab="all" />);
-    expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+    expect(screen.getByText(FILES_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
   });
 
   it('renders default empty state for non-favorites tab', () => {
     setupHooks({ filteredFiles: [] });
     render(<FilesPageContent activeTab="all" />);
-    expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+    expect(screen.getByText(FILES_EMPTY_STATE_TITLE)).toBeInTheDocument();
   });
 
   it('renders files list with mapped fields (formats, sizes, usage)', () => {
