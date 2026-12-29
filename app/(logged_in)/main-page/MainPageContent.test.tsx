@@ -74,7 +74,7 @@ describe('MainPagesContent Component', () => {
   it('should display only pages with allowed slugs ("about-us", "privacy-policy", "research")', () => {
     const mockExtendedPages = [
       ...MOCK_BASE_PAGES,
-      { id: '4', slug: 'home', title: 'Home Page', coverImage: 'img4.png', updatedAt: '2026-06-23' },
+      { id: '4', slug: 'unknown-page', title: 'Unknown Page', coverImage: 'img4.png', updatedAt: '2026-06-23' },
       { id: '5', slug: 'contact', title: 'Contact Us', coverImage: 'img5.png', updatedAt: '2026-06-23' }
     ];
 
@@ -90,7 +90,7 @@ describe('MainPagesContent Component', () => {
     expect(screen.getByText('Privacy Policy')).toBeInTheDocument();
     expect(screen.getByText('Research')).toBeInTheDocument();
 
-    expect(screen.queryByText('Home Page')).not.toBeInTheDocument();
+    expect(screen.queryByText('Unknown Page')).not.toBeInTheDocument();
     expect(screen.queryByText('Contact Us')).not.toBeInTheDocument();
   });
 
@@ -180,5 +180,22 @@ describe('MainPagesContent Component', () => {
     expect(screen.getByText('biography.png')).toBeInTheDocument();
     expect(screen.getByText('/biography-page')).toBeInTheDocument();
     expect(screen.getByText('/main-page/pages/biography/seo')).toBeInTheDocument();
+  });
+
+  it('should display the Home card with its editor link', () => {
+    (useGetPagesQuery as jest.Mock).mockReturnValue({
+      loading: false,
+      data: {
+        pages: [
+          { id: '1', slug: 'home', title: 'Головна сторінка', coverImage: 'home.png', updatedAt: '2026-12-22' }
+        ]
+      }
+    });
+
+    render(<MainPagesContent activeTab="all" />);
+
+    expect(screen.getByRole('heading', { name: 'Головна сторінка' })).toBeInTheDocument();
+    expect(screen.getByText('/home-page')).toBeInTheDocument();
+    expect(screen.getByText('/main-page/pages/home/seo')).toBeInTheDocument();
   });
 });

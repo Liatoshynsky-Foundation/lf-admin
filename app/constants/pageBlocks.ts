@@ -6,7 +6,8 @@ export const PAGE_IDS = {
   ARCHIVE: 'archive',
   RESEARCH: 'research',
   PUBLICATIONS: 'news',
-  BIOGRAPHY: 'biography'
+  BIOGRAPHY: 'biography',
+  HOME: 'home'
 };
 
 export const BLOCK_IDS = {
@@ -37,5 +38,13 @@ export const BLOCK_IDS = {
   VOLUNTEER_DONATION: 'VolunteerDonation',
   PAGE_CAPTION: 'PageCaption',
   RESEARCH_HERO: 'HeroSection',
-  PUBLICATIONS_INTRO: 'PublicationsIntro'
+  PUBLICATIONS_INTRO: 'PublicationsIntro',
+  HOME_INTRO: 'HomeIntro',
+  HOME_BIOGRAPHY: 'HomeBiography',
+  HOME_GALLERY: 'HomeGallery',
+  HOME_MUSIC: 'HomeMusic',
+  HOME_EVENTS: 'HomeEvents',
+  HOME_NEWS: 'HomeNews',
+  HOME_ARCHIVE: 'HomeArchive',
+  HOME_PARTNERS: 'HomePartners'
 } as const;
