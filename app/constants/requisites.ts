@@ -52,7 +52,8 @@ export const REQUISITES_LOADING = {
 
 export const REQUISITES_ERROR = {
   title: 'Не вдалося завантажити реквізити',
-  description: 'Перезавантажте сторінку та спробуйте ще раз.'
+  description: 'Перезавантажте сторінку та спробуйте ще раз.',
+  retryLabel: 'Спробувати ще раз'
 };
 
 export const REQUISITES_EMPTY = {

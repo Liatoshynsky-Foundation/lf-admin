@@ -8,6 +8,8 @@ import { FilesPageContent } from './FilesPageContent';
 import {
   FILES_EMPTY_STATE_NO_RESULTS_TITLE,
   FILES_EMPTY_STATE_TITLE,
+  FILES_ERROR_STATE_RETRY_LABEL,
+  FILES_ERROR_STATE_TITLE,
   FILES_FAVORITES_EMPTY_STATE_TITLE,
   FILES_LOADING_STATE_TITLE,
   FILES_UNKNOWN_SECTION_LABEL,
@@ -106,7 +108,7 @@ interface EmptyStateProps {
   title: string;
   description?: string;
   icon?: React.ReactNode;
-  action?: { label: string; href: string };
+  action?: { label: string; onClick: () => void; };
 }
 
 interface FilesCardsLayoutProps {
@@ -260,9 +262,9 @@ jest.mock('~/shared/components/empty-state', () => ({
       <span>{title}</span>
       <span>{description}</span>
       {action && (
-        <a href={action.href} data-testid="empty-state-action">
+        <button data-testid="empty-state-action" onClick={action.onClick}>
           {action.label}
-        </a>
+        </button>
       )}
     </div>
   )
@@ -589,6 +591,39 @@ describe('FilesPageContent', () => {
     setupHooks({ loading: false, error: new Error('fail'), assets: [] });
     render(<FilesPageContent activeTab="all" />);
     expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+    expect(screen.getByText(FILES_ERROR_STATE_RETRY_LABEL)).toBeInTheDocument();
+  });
+
+  it('shows loading state when retry is clicked', async () => {
+    const refetch = jest.fn().mockResolvedValue(undefined);
+
+    (useAllAssets as jest.Mock)
+      .mockReturnValueOnce({
+        data: { allAssets: [] },
+        loading: false,
+        error: new Error('fail'),
+        refetch
+      })
+      .mockReturnValueOnce({
+        data: { allAssets: [] },
+        loading: true,
+        error: undefined,
+        refetch
+      });
+
+    const { rerender } = render(<FilesPageContent activeTab="all" />);
+
+    expect(screen.getByText(FILES_ERROR_STATE_TITLE)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: FILES_ERROR_STATE_RETRY_LABEL }));
+
+    await waitFor(() => {
+      expect(refetch).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(<FilesPageContent activeTab="all" />);
+
+    expect(screen.getByText(FILES_LOADING_STATE_TITLE)).toBeInTheDocument();
   });
 
   it('renders empty state for favorites tab without criteria', () => {

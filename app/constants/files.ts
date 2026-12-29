@@ -72,6 +72,7 @@ export const FILES_LOADING_STATE_TITLE = 'Завантаження файлів'
 export const FILES_LOADING_STATE_DESCRIPTION = 'Зачекайте, поки завершиться запит.';
 export const FILES_ERROR_STATE_TITLE = 'Не вдалося завантажити файли';
 export const FILES_ERROR_STATE_DESCRIPTION = 'Спробуйте оновити сторінку або повторити пізніше.';
+export const FILES_ERROR_STATE_RETRY_LABEL = 'Спробувати ще раз';
 export const FILES_EMPTY_STATE_TITLE = 'Файли відсутні';
 export const FILES_EMPTY_STATE_DESCRIPTION = 'Файли для цієї вкладки поки відсутні.';
 export const FILES_EMPTY_STATE_NO_RESULTS_TITLE = 'Результатів немає';

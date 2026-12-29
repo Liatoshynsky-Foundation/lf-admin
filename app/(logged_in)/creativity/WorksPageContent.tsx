@@ -16,6 +16,7 @@ import {
   WORKS_EMPTY_STATE_NO_RESULTS_TITLE,
   WORKS_EMPTY_STATE_TITLE,
   WORKS_ERROR_STATE_DESCRIPTION,
+  WORKS_ERROR_STATE_RETRY_LABEL,
   WORKS_ERROR_STATE_TITLE,
   WORKS_LOADING_STATE_DESCRIPTION,
   WORKS_LOADING_STATE_TITLE,
@@ -113,7 +114,7 @@ export function WorksPageContent({ activeTab }: WorksPageContentProps) {
     setPage(value);
   };
 
-  const { items, totalPages, totalItems, loading, error } = usePaginatedWorks(activeTab as WorksTab, {
+  const { items, totalPages, totalItems, loading, error, refetch } = usePaginatedWorks(activeTab as WorksTab, {
     ...requestFilters,
     limit: ITEMS_PER_PAGE,
     skip: (page - 1) * ITEMS_PER_PAGE
@@ -130,8 +131,17 @@ export function WorksPageContent({ activeTab }: WorksPageContentProps) {
       return <EmptyState title={WORKS_LOADING_STATE_TITLE} description={WORKS_LOADING_STATE_DESCRIPTION} />;
     }
 
+    const handleRetry = async () => {
+      await refetch();
+    };
+
+    const retryAction = {
+      label: WORKS_ERROR_STATE_RETRY_LABEL,
+      onClick: handleRetry
+    };
+
     if (shouldShowErrorState) {
-      return <EmptyState title={WORKS_ERROR_STATE_TITLE} description={WORKS_ERROR_STATE_DESCRIPTION} />;
+      return <EmptyState title={WORKS_ERROR_STATE_TITLE} description={WORKS_ERROR_STATE_DESCRIPTION} action={retryAction} />;
     }
 
     if (!hasBaseItems) {

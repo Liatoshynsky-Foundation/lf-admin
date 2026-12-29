@@ -91,6 +91,7 @@ describe('useNews hooks', () => {
     expect(mockUseAllNewsQuery).toHaveBeenCalledWith({
       variables: { filters },
       fetchPolicy: 'network-only',
+      notifyOnNetworkStatusChange: true,
       skip: true
     });
   });
@@ -246,6 +247,7 @@ describe('useNews hooks', () => {
     expect(mockUseAllNewsQuery).toHaveBeenCalledWith({
       variables: { filters: undefined },
       fetchPolicy: 'network-only',
+      notifyOnNetworkStatusChange: true,
       skip: false
     });
 
@@ -289,6 +291,7 @@ describe('useNews hooks', () => {
     expect(mockUseAllNewsQuery).toHaveBeenCalledWith({
       variables: { filters: undefined },
       fetchPolicy: 'network-only',
+      notifyOnNetworkStatusChange: true,
       skip: undefined
     });
 

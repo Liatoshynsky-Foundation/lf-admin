@@ -81,6 +81,7 @@ export const WORKS_LOADING_STATE_TITLE = 'Завантаження творів'
 export const WORKS_LOADING_STATE_DESCRIPTION = 'Зачекайте, поки завершиться запит.';
 export const WORKS_ERROR_STATE_TITLE = 'Не вдалося завантажити твори';
 export const WORKS_ERROR_STATE_DESCRIPTION = 'Спробуйте оновити сторінку або повторити пізніше.';
+export const WORKS_ERROR_STATE_RETRY_LABEL = 'Спробувати ще раз';
 
 export const WORKS_PUBLISH_RESTRICTION_MESSAGE =
   'Твір не може бути опублікований без групи (Опусу). Призначте твір до опусу і спробуйте знову.';

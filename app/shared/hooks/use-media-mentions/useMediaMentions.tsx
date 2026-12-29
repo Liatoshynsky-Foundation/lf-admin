@@ -33,7 +33,8 @@ export const useAllMediaMentions = (filters?: MediaMentionsFiltersInput, options
   return useAllMediaMentionsQuery({
     variables: { filters },
     fetchPolicy: 'network-only',
-    skip: options.skip
+    skip: options.skip, 
+    notifyOnNetworkStatusChange: true
   });
 };
 

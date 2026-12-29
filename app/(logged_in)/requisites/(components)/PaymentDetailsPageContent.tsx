@@ -47,7 +47,7 @@ const resolveActiveTabId = (
 };
 
 const PaymentDetailsPageContent = () => {
-  const { data, loading, error } = usePaymentDetails();
+  const { data, loading, error, refetch } = usePaymentDetails();
   const [tabs, setTabs] = useState<PaymentDetailsTab[]>([]);
   const [pdfFile, setPdfFile] = useState<PaymentDetailsPdfFile | null>(null);
   const [isPdfDetached, setIsPdfDetached] = useState(false);
@@ -79,8 +79,17 @@ const PaymentDetailsPageContent = () => {
     return <EmptyState title={REQUISITES_LOADING.title} description={REQUISITES_LOADING.description} />;
   }
 
+  const handleRetry = async () => {
+    await refetch();
+  };
+
+  const retryAction = {
+    label: REQUISITES_ERROR.retryLabel,
+    onClick: handleRetry
+  };
+
   if (error) {
-    return <EmptyState title={REQUISITES_ERROR.title} description={REQUISITES_ERROR.description} />;
+    return <EmptyState title={REQUISITES_ERROR.title} description={REQUISITES_ERROR.description} action={retryAction}/>;
   }
 
   if (!data || !activeTab) {

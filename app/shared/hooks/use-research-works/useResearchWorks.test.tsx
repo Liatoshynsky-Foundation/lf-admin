@@ -156,7 +156,8 @@ describe('usePaginatedResearchWorks', () => {
 
     expect(mockUsePaginatedResearchWorksQuery).toHaveBeenCalledWith({
       variables: { page: 2, limit: 8, filters: { search: 'Опис' } },
-      fetchPolicy: 'network-only'
+      fetchPolicy: 'network-only',
+      notifyOnNetworkStatusChange: true
     });
     expect(result.current.items).toHaveLength(1);
     expect(result.current.total).toBe(1);

@@ -24,7 +24,7 @@ describe('usePartnerItems', () => {
 
     const { result } = renderHook(() => usePartnerItems());
 
-    expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: 'network-only' });
+    expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: 'network-only', notifyOnNetworkStatusChange: true });
     expect(result.current.items?.map(({ id }) => id)).toEqual(['b', 'a']);
     expect(result.current.items?.[1]).toEqual({ id: 'a', logo: '', alt: { uk: '', en: '' }, url: '' });
   });

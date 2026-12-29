@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor,within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import PartnersPageContent from './PartnersPageContent';
@@ -49,8 +49,8 @@ const emptyPartner: PartnerRecord = {
   url: ''
 };
 
-const setHookState = (items: PartnerRecord[] | null, loading = false, error?: Error) =>
-  mockUsePartnerItems.mockReturnValue({ items, loading, error });
+const setHookState = (items: PartnerRecord[] | null, loading = false, error?: Error, refetch = jest.fn()) =>
+  mockUsePartnerItems.mockReturnValue({ items, loading, error, refetch });
 
 describe('PartnersPageContent', () => {
   beforeEach(() => {
@@ -72,11 +72,42 @@ describe('PartnersPageContent', () => {
 
     render(<PartnersPageContent />);
 
-    expect(
-      screen.getByText('Не вдалося завантажити інформацію про партнерів. Оновіть сторінку, щоб спробувати ще раз.')
-    ).toBeInTheDocument();
     expect(screen.getByText(PARTNERS_ERROR.title)).toBeInTheDocument();
+    expect(screen.getByText(PARTNERS_ERROR.description)).toBeInTheDocument();
+    expect(screen.getByText(PARTNERS_ERROR.retryLabel)).toBeInTheDocument();
     expect(screen.queryByTestId('partners-list')).not.toBeInTheDocument();
+  });
+
+  it('shows loading state when retry is clicked', async () => {
+    const refetch = jest.fn().mockResolvedValue(undefined);
+
+    mockUsePartnerItems
+      .mockReturnValueOnce({
+        items: null,
+        loading: false,
+        error: new Error('Network error'),
+        refetch
+      })
+      .mockReturnValueOnce({
+        items: null,
+        loading: true,
+        error: undefined,
+        refetch
+      });
+
+    const { rerender } = render(<PartnersPageContent />);
+
+    expect(screen.getByText(PARTNERS_ERROR.title)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: PARTNERS_ERROR.retryLabel }));
+
+    await waitFor(() => {
+      expect(refetch).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(<PartnersPageContent />);
+
+    expect(screen.getByText(PARTNERS_LOADING.title)).toBeInTheDocument();
   });
 
   it('shows an empty state message when there are no saved partners', () => {

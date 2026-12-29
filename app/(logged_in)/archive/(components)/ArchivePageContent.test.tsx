@@ -7,6 +7,7 @@ import type { FundsTableProps } from './archive-funds-table/ArchiveFundsTable';
 import { ArchivePageContent } from './ArchivePageContent';
 import {
   ARCHIVE_EMPTY_STATE_NO_RESULTS_TITLE,
+  ARCHIVE_ERROR_STATE_RETRY_LABEL,
   ARCHIVE_ERROR_STATE_TITLE,
   ARCHIVE_ITEMS_PER_PAGE,
   ARCHIVE_LOADING_STATE_TITLE,
@@ -122,7 +123,7 @@ jest.mock('~/shared/components/page-header/PageHeader', () => ({
     action: ReactNode;
   }) => (
     <div data-testid="page-header">
-      <h1>{title}</h1>
+      <h1 data-testid="page-header-title">{title}</h1>
       <div>{action}</div>
       <div data-testid="tabs">
         {tabs.map((tab) => (
@@ -137,10 +138,23 @@ jest.mock('~/shared/components/page-header/PageHeader', () => ({
 
 jest.mock('~/shared/components/empty-state', () => ({
   __esModule: true,
-  EmptyState: ({ title, description }: { title: string; description: string }) => (
+  EmptyState: ({
+    title,
+    description,
+    action
+  }: {
+    title: string;
+    description: string;
+    action?: { label: string; onClick: () => void };
+  }) => (
     <div data-testid="empty-state">
-      <div data-testid="empty-state-title">{title}</div>
-      <div data-testid="empty-state-description">{description}</div>
+      <h1 data-testid="empty-state-title">{title}</h1>
+      <p data-testid="empty-state-description">{description}</p>
+      {action && (
+        <button data-testid="empty-state-retry-button" onClick={action.onClick}>
+          {action.label}
+        </button>
+      )}
     </div>
   )
 }));
@@ -172,6 +186,7 @@ jest.mock('~/shared/components/pagination/Pagination', () => ({
 const mockUsePaginatedFunds = jest.fn();
 const mockUseAllFunds = jest.fn();
 const mockUpdateFund = jest.fn();
+const mockRefetch = jest.fn();
 
 jest.mock('~/shared/hooks/use-funds/useFunds', () => ({
   __esModule: true,
@@ -299,7 +314,7 @@ describe('ArchivePageContent', () => {
     });
     render(<ArchivePageContent activeTab="all" />);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Архів');
+    expect(screen.getByTestId('page-header-title')).toHaveTextContent('Архів');
     expect(screen.getByTestId('archive-create-action')).toBeInTheDocument();
 
     const tabsContainer = screen.getByTestId('tabs');
@@ -370,10 +385,7 @@ describe('ArchivePageContent', () => {
       },
       { skip: false }
     );
-    expect(mockUseAllCases).toHaveBeenCalledWith(
-      { search: 'archive', statuses: ['published'] },
-      { skip: false }
-    );
+    expect(mockUseAllCases).toHaveBeenCalledWith({ search: 'archive', statuses: ['published'] }, { skip: false });
   });
 
   it('should skip the cases query on the funds tab and the funds query on the cases tab', () => {
@@ -407,10 +419,7 @@ describe('ArchivePageContent', () => {
       },
       { skip: true }
     );
-    expect(mockUseAllCases).toHaveBeenCalledWith(
-      { search: undefined, statuses: undefined },
-      { skip: false }
-    );
+    expect(mockUseAllCases).toHaveBeenCalledWith({ search: undefined, statuses: undefined }, { skip: false });
   });
 
   it('should only query useAllFunds (unskipped) when the "all" tab is active', () => {
@@ -445,7 +454,36 @@ describe('ArchivePageContent', () => {
 
       expect(screen.getByTestId('empty-state-title')).toHaveTextContent(FUNDS_ERROR_STATE_TITLE);
       expect(screen.getByTestId('empty-state-description')).toHaveTextContent(FUNDS_ERROR_STATE_DESCRIPTION);
+      expect(screen.getByTestId('empty-state-retry-button')).toHaveTextContent(ARCHIVE_ERROR_STATE_RETRY_LABEL);
       expect(screen.queryByTestId('funds-table')).not.toBeInTheDocument();
+    });
+
+    it('shows loading state when retry is clicked', async () => {
+      mockUsePaginatedFunds.mockReturnValue({
+        funds: [mockFund()],
+        totalPages: 1,
+        loading: false,
+        error: new Error('boom'),
+        refetch: mockRefetch
+      });
+
+      mockRefetch.mockImplementation(async () => {
+        mockUsePaginatedFunds.mockReturnValue({ funds: [], totalPages: 0, loading: true, error: undefined });
+      });
+
+      const { rerender } = render(<ArchivePageContent activeTab="funds" />);
+
+      expect(screen.getByText(FUNDS_ERROR_STATE_TITLE)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: ARCHIVE_ERROR_STATE_RETRY_LABEL }));
+
+      await waitFor(() => {
+        expect(mockRefetch).toHaveBeenCalledTimes(1);
+      });
+
+      rerender(<ArchivePageContent activeTab="funds" />);
+
+      expect(screen.getByText(FUNDS_LOADING_STATE_TITLE)).toBeInTheDocument();
     });
 
     it('should show the base empty state when there are no funds and no active search/filter', () => {
@@ -720,7 +758,35 @@ describe('ArchivePageContent', () => {
       render(<ArchivePageContent activeTab="cases" />);
 
       expect(screen.getByTestId('empty-state-title')).toHaveTextContent(CASES_ERROR_STATE_TITLE);
+      expect(screen.getByTestId('empty-state-retry-button')).toHaveTextContent(ARCHIVE_ERROR_STATE_RETRY_LABEL);
       expect(screen.queryByTestId('cases-list')).not.toBeInTheDocument();
+    });
+
+    it('shows loading state when retry is clicked', async () => {
+      mockUseAllCases.mockReturnValue({
+        cases: [mockCase()],
+        loading: false,
+        error: new Error('boom'),
+        refetch: mockRefetch
+      });
+
+      mockRefetch.mockImplementation(async () => {
+        mockUseAllCases.mockReturnValue({ cases: [], loading: true, error: undefined });
+      });
+
+      const { rerender } = render(<ArchivePageContent activeTab="cases" />);
+
+      expect(screen.getByText(CASES_ERROR_STATE_TITLE)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId('empty-state-retry-button'));
+
+      await waitFor(() => {
+        expect(mockRefetch).toHaveBeenCalledTimes(1);
+      });
+
+      rerender(<ArchivePageContent activeTab="cases" />);
+
+      expect(screen.getByText(CASES_LOADING_STATE_TITLE)).toBeInTheDocument();
     });
 
     it('should render the cases list sorted ascending by caseNumber', () => {
@@ -843,6 +909,37 @@ describe('ArchivePageContent', () => {
 
       expect(screen.getAllByTestId('empty-state')).toHaveLength(1);
       expect(screen.getByTestId('empty-state-title')).toHaveTextContent(ARCHIVE_ERROR_STATE_TITLE);
+      expect(screen.getByTestId('empty-state-retry-button')).toHaveTextContent(ARCHIVE_ERROR_STATE_RETRY_LABEL);
+    });
+
+    it('shows loading state when retry is clicked', async () => {
+      mockUsePaginatedFunds.mockReturnValue({
+        funds: [],
+        totalPages: 0,
+        loading: false,
+        error: new Error('boom'),
+        refetch: mockRefetch
+      });
+      mockUseAllCases.mockReturnValue({ cases: [], loading: false, error: undefined });
+
+      mockRefetch.mockImplementation(async () => {
+        mockUsePaginatedFunds.mockReturnValue({ funds: [], totalPages: 0, loading: true, error: undefined });
+        mockUseAllCases.mockReturnValue({ cases: [], loading: true, error: undefined });
+      });
+
+      const { rerender } = render(<ArchivePageContent activeTab="all" />);
+
+      expect(screen.getByTestId('empty-state-title')).toHaveTextContent(ARCHIVE_ERROR_STATE_TITLE);
+
+      fireEvent.click(screen.getByTestId('empty-state-retry-button'));
+
+      await waitFor(() => {
+        expect(mockRefetch).toHaveBeenCalledTimes(1);
+      });
+
+      rerender(<ArchivePageContent activeTab="all" />);
+
+      expect(screen.getByText(ARCHIVE_LOADING_STATE_TITLE)).toBeInTheDocument();
     });
 
     it('should not show the funds no-results empty state when only cases match the search', () => {

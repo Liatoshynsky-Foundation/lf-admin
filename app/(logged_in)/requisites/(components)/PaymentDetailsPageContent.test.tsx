@@ -17,6 +17,7 @@ import {
 import type { MediaModalResult } from '~/shared/components/media-modal/MediaModal.types';
 
 const mockUsePaymentDetails = jest.fn();
+const mockRefetch = jest.fn();
 
 const mockUpdatePaymentDetails = jest.fn();
 const mockCreateAsset = jest.fn();
@@ -285,6 +286,34 @@ describe('PaymentDetailsPageContent', () => {
     render(<PaymentDetailsPageContent />);
 
     expect(screen.getByText(REQUISITES_ERROR.title)).toBeInTheDocument();
+    expect(screen.getByText(REQUISITES_ERROR.retryLabel)).toBeInTheDocument();
+  });
+
+  it('shows loading state when retry is clicked', async () => {
+    mockUsePaymentDetails.mockReturnValue({
+      data: null,
+      loading: false,
+      error: new Error('Request failed'),
+      refetch: mockRefetch
+    });
+
+    mockRefetch.mockImplementation(async () => {
+      mockUsePaymentDetails.mockReturnValue({ data: null, loading: true, error: undefined });
+    });
+
+    const { rerender } = render(<PaymentDetailsPageContent />);
+
+    expect(screen.getByText(REQUISITES_ERROR.title)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: REQUISITES_ERROR.retryLabel }));
+
+    await waitFor(() => {
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(<PaymentDetailsPageContent />);
+
+    expect(screen.getByText(REQUISITES_LOADING.title)).toBeInTheDocument();
   });
 
   it('renders empty state when payment details record is missing', () => {

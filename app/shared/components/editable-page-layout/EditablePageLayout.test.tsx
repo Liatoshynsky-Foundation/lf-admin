@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent,render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -12,6 +12,7 @@ const mockSetLocale = jest.fn();
 const mockDiscardChanges = jest.fn();
 const mockSetPageData = jest.fn();
 const mockSetIsSaving = jest.fn();
+const mockRefetch = jest.fn();
 
 const defaultStoreState = {
   setLocale: mockSetLocale,
@@ -24,6 +25,17 @@ const defaultStoreState = {
 };
 
 let mockStoreState = { ...defaultStoreState };
+
+const PAGE_LOADING = {
+  title: 'Завантаження сторінки',
+  description: 'Зачекайте, поки завершиться запит.'
+};
+
+const PAGE_ERROR = {
+  title: 'Помилка завантаження сторінки',
+  description: 'Не вдалося завантажити дані.',
+  retryLabel: 'Спробувати ще раз'
+};
 
 jest.mock('~/store', () => ({
   useStore: jest.fn((selector) => selector(mockStoreState))
@@ -135,7 +147,7 @@ describe('EditablePageLayout', () => {
   });
 
   describe('UI', () => {
-    it('should render Header and skeletons when page query is loading', () => {
+    it('should render Header and loading state when page query is loading', () => {
       (useGetPageQuery as jest.Mock).mockReturnValue({
         data: null,
         loading: true
@@ -147,6 +159,56 @@ describe('EditablePageLayout', () => {
       expect(screen.getByTestId('title')).toHaveTextContent(headerTitle);
       expect(screen.queryByTestId('child-content')).not.toBeInTheDocument();
       expect(screen.queryByTestId('page-sections-editor')).not.toBeInTheDocument();
+
+      expect(screen.getByText(PAGE_LOADING.title)).toBeInTheDocument();
+    });
+
+    it('should render Header and error state if page query returned error', () => {
+      (useGetPageQuery as jest.Mock).mockReturnValue({
+        data: null,
+        loading: false,
+        error: 'New Error'
+      });
+
+      runSimulation();
+
+      expect(screen.getByTestId('header')).toBeInTheDocument();
+      expect(screen.getByTestId('title')).toHaveTextContent(headerTitle);
+      expect(screen.queryByTestId('child-content')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('page-sections-editor')).not.toBeInTheDocument();
+
+      expect(screen.getByText(PAGE_ERROR.title)).toBeInTheDocument();
+      expect(screen.getByText(PAGE_ERROR.retryLabel)).toBeInTheDocument();
+    });
+
+    it('shows loading state when retry is clicked', async () => {
+      (useGetPageQuery as jest.Mock).mockReturnValue({
+        data: null,
+        loading: false,
+        error: 'New Error',
+        refetch: mockRefetch
+      });
+
+      mockRefetch.mockImplementation(async () => {
+        (useGetPageQuery as jest.Mock).mockReturnValue({
+          data: null,
+          loading: true
+        });
+      });
+
+      runSimulation();
+
+      expect(screen.getByText(PAGE_ERROR.title)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: PAGE_ERROR.retryLabel }));
+
+      await waitFor(() => {
+        expect(mockRefetch).toHaveBeenCalledTimes(1);
+      });
+
+      runSimulation();
+
+      expect(screen.getByText(PAGE_LOADING.title)).toBeInTheDocument();
     });
 
     it('should not render the sections editor when page sections are not allowed', () => {
@@ -181,7 +243,8 @@ describe('EditablePageLayout', () => {
       runSimulation();
 
       expect(useGetPageQuery).toHaveBeenCalledWith({
-        variables: { slug: pageSlug }
+        variables: { slug: pageSlug },
+        notifyOnNetworkStatusChange: true
       });
     });
 

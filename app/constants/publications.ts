@@ -59,6 +59,7 @@ export const PUBLICATIONS_LOADING_STATE_TITLE = 'Завантаження мат
 export const PUBLICATIONS_LOADING_STATE_DESCRIPTION = 'Зачекайте, поки завершиться запит.';
 export const PUBLICATIONS_ERROR_STATE_TITLE = 'Не вдалося завантажити матеріали';
 export const PUBLICATIONS_ERROR_STATE_DESCRIPTION = 'Спробуйте оновити сторінку або повторити пізніше.';
+export const PUBLICATIONS_ERROR_STATE_RETRY_LABEL = 'Спробувати ще раз';
 export const PUBLICATION_EDIT_ERROR_STATE = 'Щось пішло не так';
 
 export const PUBLICATIONS_BASE_PATH = '/publications';

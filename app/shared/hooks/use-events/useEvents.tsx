@@ -37,7 +37,7 @@ export const useEventById = (id: string, options: QueryHookOptions = {}) =>
   useEventByIdQuery({ variables: { id }, fetchPolicy: 'network-only', skip: options.skip || !id });
 
 export const useAllEvents = (filters?: EventFiltersInput, options: QueryHookOptions = {}) =>
-  useAllEventsQuery({ variables: { filters }, fetchPolicy: 'network-only', skip: options.skip });
+  useAllEventsQuery({ variables: { filters }, fetchPolicy: 'network-only', skip: options.skip, notifyOnNetworkStatusChange: true });
 
 export const usePublishedEvents = (filters?: EventFiltersInput, options: QueryHookOptions = {}) =>
   usePublishedEventsQuery({ variables: { filters }, fetchPolicy: 'cache-first', skip: options.skip });

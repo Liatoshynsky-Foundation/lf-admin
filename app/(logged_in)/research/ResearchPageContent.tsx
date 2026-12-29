@@ -13,6 +13,7 @@ import {
   RESEARCH_BASE_PATH,
   RESEARCH_DELETE_CONFIRM,
   RESEARCH_ERROR_STATE_DESCRIPTION,
+  RESEARCH_ERROR_STATE_RETRY_LABEL,
   RESEARCH_ERROR_STATE_TITLE,
   RESEARCH_ITEMS_PER_PAGE,
   RESEARCH_LOADING_STATE_DESCRIPTION,
@@ -54,7 +55,7 @@ export function ResearchPageContent() {
   const [page, setPage] = useState(1);
   const { handleShare } = useShare();
 
-  const { items: visibleWorks, totalPages, loading, error } = usePaginatedResearchWorks(
+  const { items: visibleWorks, totalPages, loading, error, refetch } = usePaginatedResearchWorks(
     page,
     RESEARCH_ITEMS_PER_PAGE,
     requestFilters
@@ -189,12 +190,21 @@ export function ResearchPageContent() {
     />
   );
 
+  const handleRetry = async () => {
+    await refetch();
+  };
+  
+  const retryAction = {
+    label: RESEARCH_ERROR_STATE_RETRY_LABEL,
+    onClick: handleRetry
+  };
+
   if (loading) {
     listContent = (
       <EmptyState title={RESEARCH_LOADING_STATE_TITLE} description={RESEARCH_LOADING_STATE_DESCRIPTION} />
     );
   } else if (error) {
-    listContent = <EmptyState title={RESEARCH_ERROR_STATE_TITLE} description={RESEARCH_ERROR_STATE_DESCRIPTION} />;
+    listContent = <EmptyState title={RESEARCH_ERROR_STATE_TITLE} description={RESEARCH_ERROR_STATE_DESCRIPTION} action={retryAction} />;
   }
 
   return (

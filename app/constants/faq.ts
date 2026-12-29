@@ -33,7 +33,8 @@ export const FAQ_LOADING = {
 
 export const FAQ_ERROR = {
   title: 'Помилка завантаження запитань',
-  description: 'Не вдалося завантажити запитання. Оновіть сторінку, щоб спробувати ще раз.'
+  description: 'Не вдалося завантажити запитання. Оновіть сторінку, щоб спробувати ще раз.',
+  retryLabel: 'Спробувати ще раз'
 } as const;
 
 export const FAQ_LANGUAGE_GROUPS: ReadonlyArray<{

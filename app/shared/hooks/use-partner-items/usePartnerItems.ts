@@ -24,12 +24,13 @@ export const normalizePartnerItems = (
 };
 
 export const usePartnerItems = () => {
-  const { data, loading, error } = useGetPartnerItemsQuery({ fetchPolicy: 'network-only' });
+  const { data, loading, error, refetch } = useGetPartnerItemsQuery({ fetchPolicy: 'network-only', notifyOnNetworkStatusChange: true });
   const items = useMemo(() => normalizePartnerItems(data?.partnerItems), [data]);
 
   return {
     items,
     loading,
-    error
+    error,
+    refetch
   };
 };

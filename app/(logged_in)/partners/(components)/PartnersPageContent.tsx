@@ -14,7 +14,7 @@ import { useUnsavedChanges } from '~/shared/hooks/use-unsaved-changes/useUnsaved
 import { arePartnerRecordsEqual } from '~/utils/partnerFields';
 
 const PartnersPageContent = () => {
-  const { items, loading } = usePartnerItems();
+  const { items, loading, refetch } = usePartnerItems();
   const [formItems, setFormItems] = useState<PartnerRecord[] | null>(null);
 
   useEffect(() => {
@@ -35,9 +35,23 @@ const PartnersPageContent = () => {
     );
   }
 
+  const handleRetry = async () => {
+    await refetch();
+  };
+
+  const retryAction = {
+    label: PARTNERS_ERROR.retryLabel,
+    onClick: handleRetry
+  };
+
   if (!items) {
     return (
-      <EmptyState title={PARTNERS_ERROR.title} description={PARTNERS_ERROR.description} dataTestId="partners-error" />
+      <EmptyState
+        title={PARTNERS_ERROR.title}
+        description={PARTNERS_ERROR.description}
+        action={retryAction}
+        dataTestId="partners-error"
+      />
     );
   }
 
