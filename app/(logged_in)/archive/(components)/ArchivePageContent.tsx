@@ -15,6 +15,7 @@ import {
   ARCHIVE_EMPTY_STATE_NO_RESULTS_DESCRIPTION,
   ARCHIVE_EMPTY_STATE_NO_RESULTS_TITLE,
   ARCHIVE_ERROR_STATE_DESCRIPTION,
+  ARCHIVE_ERROR_STATE_RETRY_LABEL,
   ARCHIVE_ERROR_STATE_TITLE,
   ARCHIVE_ITEMS_PER_PAGE,
   ARCHIVE_LOADING_STATE_DESCRIPTION,
@@ -326,7 +327,8 @@ export const ArchivePageContent = ({ activeTab }: ArchivePageContentProps) => {
   const {
     funds: allFunds,
     loading: allFundsLoading,
-    error: allFundsError
+    error: allFundsError,
+    refetch: refetchAllFunds
   } = useAllFunds(undefined, {
     skip: !isAllTab
   });
@@ -533,13 +535,36 @@ export const ArchivePageContent = ({ activeTab }: ArchivePageContentProps) => {
     ? ARCHIVE_EMPTY_STATE_NO_RESULTS_DESCRIPTION
     : FUNDS_EMPTY_STATE_NO_RESULTS_DESCRIPTION;
 
+  const handleRetry = async () => {
+    if (activeTab === 'funds') {
+      await refetch();
+      return;
+    }
+
+    if (activeTab === 'cases') {
+      await refetchCases();
+      return;
+    }
+
+    await Promise.all([
+      ...(fundsError ? [refetch()] : []),
+      ...(casesError ? [refetchCases()] : []),
+      ...(allFundsError ? [refetchAllFunds()] : [])
+    ]);
+  };
+
+  const retryAction = {
+    label: ARCHIVE_ERROR_STATE_RETRY_LABEL,
+    onClick: handleRetry
+  };
+
   const renderFundsSection = () => {
     if (fundsLoading) {
       return <EmptyState title={FUNDS_LOADING_STATE_TITLE} description={FUNDS_LOADING_STATE_DESCRIPTION} />;
     }
 
     if (fundsError) {
-      return <EmptyState title={FUNDS_ERROR_STATE_TITLE} description={FUNDS_ERROR_STATE_DESCRIPTION} />;
+      return <EmptyState title={FUNDS_ERROR_STATE_TITLE} description={FUNDS_ERROR_STATE_DESCRIPTION} action={retryAction} />;
     }
 
     if (hasFunds || hasCases) {
@@ -576,7 +601,7 @@ export const ArchivePageContent = ({ activeTab }: ArchivePageContentProps) => {
     }
 
     if (casesError) {
-      return <EmptyState title={CASES_ERROR_STATE_TITLE} description={CASES_ERROR_STATE_DESCRIPTION} />;
+      return <EmptyState title={CASES_ERROR_STATE_TITLE} description={CASES_ERROR_STATE_DESCRIPTION} action={retryAction} />;
     }
 
     if (hasCases) return null;
@@ -600,7 +625,7 @@ export const ArchivePageContent = ({ activeTab }: ArchivePageContentProps) => {
     }
 
     if (isAllTabError) {
-      return <EmptyState title={ARCHIVE_ERROR_STATE_TITLE} description={ARCHIVE_ERROR_STATE_DESCRIPTION} />;
+      return <EmptyState title={ARCHIVE_ERROR_STATE_TITLE} description={ARCHIVE_ERROR_STATE_DESCRIPTION} action={retryAction} />;
     }
 
     if (!isAllTab && (casesLoading || casesError)) {

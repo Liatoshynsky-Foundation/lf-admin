@@ -21,12 +21,13 @@ export const normalizeFaqItems = (items: GetFaqItemsQuery['faqItems'] | undefine
 };
 
 export const useFaqItems = () => {
-  const { data, loading, error } = useGetFaqItemsQuery({ fetchPolicy: 'network-only' });
+  const { data, loading, error, refetch } = useGetFaqItemsQuery({ fetchPolicy: 'network-only', notifyOnNetworkStatusChange: true });
   const items = useMemo(() => normalizeFaqItems(data?.faqItems), [data]);
 
   return {
     items,
     loading,
-    error
+    error, 
+    refetch
   };
 };

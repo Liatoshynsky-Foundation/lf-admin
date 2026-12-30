@@ -12,6 +12,7 @@ export const RESEARCH_LOADING_STATE_TITLE = 'Завантаження науко
 export const RESEARCH_LOADING_STATE_DESCRIPTION = 'Зачекайте, поки завершиться запит.';
 export const RESEARCH_ERROR_STATE_TITLE = 'Не вдалося завантажити наукові роботи';
 export const RESEARCH_ERROR_STATE_DESCRIPTION = 'Спробуйте оновити сторінку або повторити пізніше.';
+export const RESEARCH_ERROR_STATE_RETRY_LABEL = 'Спробувати ще раз';
 
 export const RESEARCH_STATUS_OPTIONS = [
   { value: BaseContentStatuses.Published, label: 'Опубліковано' },

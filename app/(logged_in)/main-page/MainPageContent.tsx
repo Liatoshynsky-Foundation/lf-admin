@@ -4,6 +4,7 @@ import { Box } from '@mui/material';
 
 import { styles } from './MainPageContent.styles';
 import CardsGrid from '~/shared/components/cards-grid/CardsGrid';
+import { EmptyState } from '~/shared/components/empty-state';
 import PageCard from '~/shared/components/page-card/PageCard';
 import { PageHeader, PageHeaderTab } from '~/shared/components/page-header/PageHeader';
 import { PageCategory } from '~/types/enums/common.enums';
@@ -42,12 +43,39 @@ const PAGE_EDIT_ROUTES: Record<string, string> = {
   home: '/home-page'
 };
 
+const PAGE_LOADING = {
+  title: 'Завантаження сторінки',
+  description: 'Зачекайте, поки завершиться запит.'
+};
+
+const PAGE_ERROR = {
+  title: 'Помилка завантаження сторінки',
+  description: 'Не вдалося завантажити секції.',
+  retryLabel: 'Спробувати ще раз'
+};
+
 export function MainPagesContent({ activeTab }: MainPagesContentProps) {
-  const { data, loading } = useGetPagesQuery({
-    variables: { category: activeTab === 'all' ? undefined : activeTab }
+  const { data, loading, refetch } = useGetPagesQuery({
+    variables: { category: activeTab === 'all' ? undefined : activeTab },
+    notifyOnNetworkStatusChange: true
   });
 
-  if (loading || !data) return null;
+  if (loading) {
+    return <EmptyState title={PAGE_LOADING.title} description={PAGE_LOADING.description} />;
+  }
+
+  const handleRetry = async () => {
+    await refetch();
+  };
+
+  const retryAction = {
+    label: PAGE_ERROR.retryLabel,
+    onClick: handleRetry
+  };
+
+  if (!data) {
+    return <EmptyState title={PAGE_ERROR.title} description={PAGE_ERROR.description} action={retryAction} />;
+  }
 
   const visiblePages = data.pages.filter((item) => ALLOWED_SLUGS.has(item.slug));
 

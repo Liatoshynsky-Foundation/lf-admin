@@ -25,7 +25,8 @@ export const PARTNERS_LOADING = {
 
 export const PARTNERS_ERROR = {
   title: 'Помилка завантаження партнерів',
-  description: 'Не вдалося завантажити інформацію про партнерів. Оновіть сторінку, щоб спробувати ще раз.'
+  description: 'Не вдалося завантажити інформацію про партнерів. Оновіть сторінку, щоб спробувати ще раз.',
+  retryLabel: 'Спробувати ще раз'
 } as const;
 
 export const PARTNER_FIELDS = {

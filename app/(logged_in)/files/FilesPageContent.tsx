@@ -14,6 +14,7 @@ import {
   FILES_EMPTY_STATE_NO_RESULTS_TITLE,
   FILES_EMPTY_STATE_TITLE,
   FILES_ERROR_STATE_DESCRIPTION,
+  FILES_ERROR_STATE_RETRY_LABEL,
   FILES_ERROR_STATE_TITLE,
   FILES_FAVORITES_EMPTY_STATE_BUTTON,
   FILES_FAVORITES_EMPTY_STATE_DESCRIPTION,
@@ -522,6 +523,15 @@ export function FilesPageContent({ activeTab }: FilesPageContentProps) {
     }
     : null;
 
+  const handleRetry = async () => {
+    await refetch();
+  };
+
+  const retryAction = {
+    label: FILES_ERROR_STATE_RETRY_LABEL,
+    onClick: handleRetry
+  };
+
   return (
     <Box sx={getFilePageContentWrapper(Boolean(sidebarFile))}>
       <PageHeader
@@ -552,7 +562,11 @@ export function FilesPageContent({ activeTab }: FilesPageContentProps) {
           {loading && <EmptyState title={FILES_LOADING_STATE_TITLE} description={FILES_LOADING_STATE_DESCRIPTION} />}
 
           {!loading && error && (
-            <EmptyState title={FILES_ERROR_STATE_TITLE} description={FILES_ERROR_STATE_DESCRIPTION} />
+            <EmptyState
+              title={FILES_ERROR_STATE_TITLE}
+              description={FILES_ERROR_STATE_DESCRIPTION}
+              action={retryAction}
+            />
           )}
 
           {!loading && !error && filteredFiles.length > 0 && (

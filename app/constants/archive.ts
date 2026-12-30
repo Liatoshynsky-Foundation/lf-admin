@@ -69,6 +69,7 @@ export const ARCHIVE_LOADING_STATE_TITLE = 'Завантаження архів�
 export const ARCHIVE_LOADING_STATE_DESCRIPTION = 'Зачекайте, поки завершиться запит.';
 export const ARCHIVE_ERROR_STATE_TITLE = 'Не вдалося завантажити архів';
 export const ARCHIVE_ERROR_STATE_DESCRIPTION = 'Спробуйте оновити сторінку або повторити пізніше.';
+export const ARCHIVE_ERROR_STATE_RETRY_LABEL = 'Спробувати ще раз';
 
 export const ARCHIVE_EMPTY_STATE_TITLE = 'Фондів ще немає.';
 export const ARCHIVE_EMPTY_STATE_DESCRIPTION =

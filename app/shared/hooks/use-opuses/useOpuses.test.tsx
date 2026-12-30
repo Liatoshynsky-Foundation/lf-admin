@@ -160,7 +160,8 @@ describe('usePaginatedWorks', () => {
           search: 'test'
         }
       },
-      fetchPolicy: 'network-only'
+      fetchPolicy: 'network-only',
+      notifyOnNetworkStatusChange: true
     });
   });
 

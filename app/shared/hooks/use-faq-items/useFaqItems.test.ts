@@ -50,6 +50,6 @@ describe('useFaqItems', () => {
 
     renderHook(() => useFaqItems());
 
-    expect(useGetFaqItemsQuery).toHaveBeenCalledWith({ fetchPolicy: 'network-only' });
+    expect(useGetFaqItemsQuery).toHaveBeenCalledWith({ fetchPolicy: 'network-only', notifyOnNetworkStatusChange: true });
   });
 });

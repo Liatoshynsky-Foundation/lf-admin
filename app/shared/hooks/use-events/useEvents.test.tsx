@@ -95,6 +95,7 @@ describe('useEvents hooks', () => {
       expect(graphqlHooks.useAllEventsQuery).toHaveBeenCalledWith({
         variables: { filters: undefined },
         fetchPolicy: 'network-only',
+        notifyOnNetworkStatusChange: true,
         skip: undefined
       });
     });
@@ -105,6 +106,7 @@ describe('useEvents hooks', () => {
       expect(graphqlHooks.useAllEventsQuery).toHaveBeenCalledWith({
         variables: { filters },
         fetchPolicy: 'network-only',
+        notifyOnNetworkStatusChange: true,
         skip: true
       });
     });

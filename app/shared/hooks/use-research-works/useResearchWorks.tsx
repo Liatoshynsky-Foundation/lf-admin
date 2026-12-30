@@ -38,7 +38,8 @@ export const usePaginatedResearchWorks = (
 ) => {
   const { data, loading, error, refetch } = usePaginatedResearchWorksQuery({
     variables: { page, limit, filters },
-    fetchPolicy: 'network-only'
+    fetchPolicy: 'network-only',
+    notifyOnNetworkStatusChange: true
   });
 
   const paginated = data?.paginatedResearchWorks;

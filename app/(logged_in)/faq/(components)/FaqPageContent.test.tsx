@@ -32,6 +32,7 @@ const mockToastSuccess = jest.fn();
 const mockToastError = jest.fn();
 const mockRouterPush = jest.fn();
 const mockRouterBack = jest.fn();
+const mockRefetch = jest.fn();
 let mockOnRecordDrop: (event: DragEndEvent) => void;
 
 jest.mock('~/shared/components/sortable-list/SortableList', () => {
@@ -168,7 +169,7 @@ const records: FaqRecord[] = [
   }
 ];
 
-const mockState = (state: { items: FaqRecord[] | null; loading: boolean }) =>
+const mockState = (state: { items: FaqRecord[] | null; loading: boolean; refetch?: () => void }) =>
   mockUseFaqItems.mockReturnValue({ error: undefined, ...state });
 
 const NavigationTrigger = () => {
@@ -204,11 +205,32 @@ describe('FaqPageContent', () => {
 
     render(<FaqPageContent />);
 
-    expect(
-      screen.getByText('Не вдалося завантажити запитання. Оновіть сторінку, щоб спробувати ще раз.')
-    ).toBeInTheDocument();
+    expect(screen.getByText(FAQ_ERROR.description)).toBeInTheDocument();
     expect(screen.getByText(FAQ_ERROR.title)).toBeInTheDocument();
+    expect(screen.getByText(FAQ_ERROR.retryLabel)).toBeInTheDocument();
     expect(screen.queryByTestId('faq-list')).not.toBeInTheDocument();
+  });
+
+  it('shows loading state when retry is clicked', async () => {
+    mockState({ items: null, loading: false, refetch: mockRefetch });
+
+    mockRefetch.mockImplementation(async () => {
+      mockState({ items: null, loading: true });
+    });
+
+    const { rerender } = render(<FaqPageContent />);
+
+    expect(screen.getByText(FAQ_ERROR.title)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: FAQ_ERROR.retryLabel }));
+
+    await waitFor(() => {
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(<FaqPageContent />);
+
+    expect(screen.getByText(FAQ_LOADING.title)).toBeInTheDocument();
   });
 
   it('shows an empty list when there are no saved records', () => {

@@ -9,10 +9,12 @@ import { useResearchWorksFiltering } from './useResearchWorksFiltering';
 import {
   RESEARCH_BASE_PATH,
   RESEARCH_DELETE_CONFIRM,
+  RESEARCH_ERROR_STATE_RETRY_LABEL,
+  RESEARCH_ERROR_STATE_TITLE,
+  RESEARCH_LOADING_STATE_TITLE,
   RESEARCH_MUTATION_RESULTS,
   RESEARCH_WORK_ID_PARAM,
-  RESEARCH_WORK_NOT_FOUND
-} from '~/constants/research';
+  RESEARCH_WORK_NOT_FOUND} from '~/constants/research';
 import {
   useDeleteResearchWork,
   usePaginatedResearchWorks,
@@ -167,6 +169,7 @@ jest.mock('~/shared/components/pagination/Pagination', () => ({
   )
 }));
 
+const mockRefetch = jest.fn();
 const mockedUseResearchWorksFiltering = jest.mocked(useResearchWorksFiltering);
 const mockedUseResearchUrlState = jest.mocked(useResearchUrlState);
 const mockedUsePaginatedResearchWorks = jest.mocked(usePaginatedResearchWorks);
@@ -264,12 +267,12 @@ describe('ResearchPageContent', () => {
       totalPages: 0,
       loading: true,
       error: undefined,
-      refetch: jest.fn()
+      refetch: mockRefetch
     });
 
     render(<ResearchPageContent />);
 
-    expect(screen.getByText('Завантаження наукових робіт')).toBeInTheDocument();
+    expect(screen.getByText(RESEARCH_LOADING_STATE_TITLE)).toBeInTheDocument();
     expect(screen.queryByTestId('mock-research-content')).not.toBeInTheDocument();
   });
 
@@ -281,13 +284,52 @@ describe('ResearchPageContent', () => {
       totalPages: 0,
       loading: false,
       error: new Error('network') as never,
-      refetch: jest.fn()
+      refetch: mockRefetch
     });
 
     render(<ResearchPageContent />);
 
-    expect(screen.getByText('Не вдалося завантажити наукові роботи')).toBeInTheDocument();
+    expect(screen.getByText(RESEARCH_ERROR_STATE_TITLE)).toBeInTheDocument();
+    expect(screen.getByText(RESEARCH_ERROR_STATE_RETRY_LABEL)).toBeInTheDocument();
     expect(screen.queryByTestId('mock-research-content')).not.toBeInTheDocument();
+  });
+
+  it('shows loading state when retry is clicked', async () => {
+    mockedUsePaginatedResearchWorks.mockReturnValue({
+      items: [],
+      total: 0,
+      page: 1,
+      totalPages: 0,
+      loading: false,
+      error: new Error('network') as never,
+      refetch: mockRefetch
+    });
+
+    mockRefetch.mockImplementation(async () => {
+      mockedUsePaginatedResearchWorks.mockReturnValue({
+        items: [],
+        total: 0,
+        page: 1,
+        totalPages: 0,
+        loading: true,
+        error: undefined,
+        refetch: mockRefetch
+      });
+    });
+
+    const { rerender } = render(<ResearchPageContent />);
+
+    expect(screen.getByText(RESEARCH_ERROR_STATE_TITLE)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: RESEARCH_ERROR_STATE_RETRY_LABEL }));
+
+    await waitFor(() => {
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(<ResearchPageContent />);
+
+    expect(screen.getByText(RESEARCH_LOADING_STATE_TITLE)).toBeInTheDocument();
   });
 
   it('passes emptyReason none when there is no search and no active filters', () => {

@@ -34,12 +34,13 @@ export const useOpusById = (id: string, options: QueryHookOptions = {}) =>
   useOpusByIdQuery({ variables: { id }, fetchPolicy: 'network-only', skip: options.skip || !id });
 
 export function usePaginatedWorks(tab?: WorksTab | null, filters?: WorksFiltersInput | null) {
-  const { data, loading, error } = usePaginatedWorksQuery({
+  const { data, loading, error, refetch } = usePaginatedWorksQuery({
     variables: {
       tab,
       filters
     },
-    fetchPolicy: 'network-only'
+    fetchPolicy: 'network-only',
+    notifyOnNetworkStatusChange: true
   });
 
   const groups: GroupRowData[] = (data?.paginatedWorks.groups ?? []).map((g) => ({
@@ -73,7 +74,8 @@ export function usePaginatedWorks(tab?: WorksTab | null, filters?: WorksFiltersI
     totalPages: data?.paginatedWorks.totalPages ?? 0,
     totalItems: data?.paginatedWorks.total ?? 0,
     loading,
-    error
+    error,
+    refetch
   };
 }
 

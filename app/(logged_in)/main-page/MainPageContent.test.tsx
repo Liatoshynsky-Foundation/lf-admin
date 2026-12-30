@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 
 import { MainPagesContent } from './MainPageContent';
@@ -46,29 +46,72 @@ const MOCK_BASE_PAGES = [
   { id: '3', slug: 'research', title: 'Research', coverImage: 'img3.png', updatedAt: '2026-06-23' }
 ];
 
+const PAGE_LOADING = {
+  title: 'Завантаження сторінки',
+  description: 'Зачекайте, поки завершиться запит.'
+};
+
+const PAGE_ERROR = {
+  title: 'Помилка завантаження сторінки',
+  description: 'Не вдалося завантажити секції.',
+  retryLabel: 'Спробувати ще раз'
+};
+
+const mockRefetch = jest.fn();
+
 describe('MainPagesContent Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('should return null if loading is true', () => {
+  it('should return loading state if loading is true', () => {
     (useGetPagesQuery as jest.Mock).mockReturnValue({
       loading: true,
       data: undefined
     });
 
-    const { container } = render(<MainPagesContent activeTab="all" />);
-    expect(container.firstChild).toBeNull();
+    render(<MainPagesContent activeTab="all" />);
+    expect(screen.getByText(PAGE_LOADING.title)).toBeInTheDocument();
   });
 
-  it('should return null if data is not present (undefined)', () => {
+  it('should return error state if data is not present (undefined)', () => {
     (useGetPagesQuery as jest.Mock).mockReturnValue({
       loading: false,
       data: undefined
     });
 
-    const { container } = render(<MainPagesContent activeTab="all" />);
-    expect(container.firstChild).toBeNull();
+    render(<MainPagesContent activeTab="all" />);
+    expect(screen.getByText(PAGE_ERROR.title)).toBeInTheDocument();
+    expect(screen.getByText(PAGE_ERROR.retryLabel)).toBeInTheDocument();
+  });
+
+  it('shows loading state when retry is clicked', async () => {
+    (useGetPagesQuery as jest.Mock).mockReturnValue({
+      loading: false,
+      data: undefined,
+      refetch: mockRefetch
+    });
+
+    mockRefetch.mockImplementation(async () => {
+      (useGetPagesQuery as jest.Mock).mockReturnValue({
+        loading: true,
+        data: undefined
+      });
+    });
+
+    const { rerender } = render(<MainPagesContent activeTab="all" />);
+
+    expect(screen.getByText(PAGE_ERROR.retryLabel)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: PAGE_ERROR.retryLabel }));
+
+    await waitFor(() => {
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(<MainPagesContent activeTab="all" />);
+
+    expect(screen.getByText(PAGE_LOADING.title)).toBeInTheDocument();
   });
 
   it('should display only pages with allowed slugs ("about-us", "privacy-policy", "research")', () => {
@@ -139,12 +182,14 @@ describe('MainPagesContent Component', () => {
 
     render(<MainPagesContent activeTab="all" />);
     expect(useGetPagesQuery).toHaveBeenLastCalledWith({
-      variables: { category: undefined }
+      variables: { category: undefined },
+      notifyOnNetworkStatusChange: true
     });
 
     render(<MainPagesContent activeTab={PageCategory.Foundation} />);
     expect(useGetPagesQuery).toHaveBeenLastCalledWith({
-      variables: { category: PageCategory.Foundation }
+      variables: { category: PageCategory.Foundation },
+      notifyOnNetworkStatusChange: true
     });
   });
 

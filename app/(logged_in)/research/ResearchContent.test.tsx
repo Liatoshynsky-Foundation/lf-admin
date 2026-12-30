@@ -6,7 +6,8 @@ import {
   RESEARCH_EMPTY_STATE_DESCRIPTION,
   RESEARCH_EMPTY_STATE_NO_RESULTS_TITLE,
   RESEARCH_EMPTY_STATE_NO_STATUS_RESULTS_TITLE,
-  RESEARCH_EMPTY_STATE_TITLE
+  RESEARCH_EMPTY_STATE_TITLE,
+  RESEARCH_ERROR_STATE_RETRY_LABEL
 } from '~/constants/research';
 import { BaseContentStatuses } from '~/types/enums/common.enums';
 import type { ResearchWork } from '~/types/researchWork';
@@ -14,15 +15,6 @@ import type { ResearchWork } from '~/types/researchWork';
 jest.mock('./ResearchTable', () => ({
   ResearchTable: ({ works }: { works: readonly ResearchWork[] }) => (
     <div data-testid="mock-research-table">{works.length}</div>
-  )
-}));
-
-jest.mock('~/shared/components/empty-state', () => ({
-  EmptyState: ({ title, description }: { title: string; description?: string }) => (
-    <div data-testid="mock-empty-state">
-      <span>{title}</span>
-      {description ? <span>{description}</span> : null}
-    </div>
   )
 }));
 
@@ -51,7 +43,7 @@ describe('ResearchContent', () => {
     );
 
     expect(screen.getByTestId('mock-research-table')).toHaveTextContent('1');
-    expect(screen.queryByTestId('mock-empty-state')).not.toBeInTheDocument();
+    expect(screen.queryByText(RESEARCH_ERROR_STATE_RETRY_LABEL)).not.toBeInTheDocument();
   });
 
   it.each([

@@ -18,14 +18,16 @@ export const normalizePaymentDetails = (data: PaymentDetailsResponse): PaymentDe
 };
 
 export const usePaymentDetails = () => {
-  const { data, loading, error } = useGetPaymentDetailsQuery({
-    fetchPolicy: 'network-only'
+  const { data, loading, error, refetch } = useGetPaymentDetailsQuery({
+    fetchPolicy: 'network-only',
+    notifyOnNetworkStatusChange: true
   });
   const paymentDetails = useMemo(() => normalizePaymentDetails(data), [data]);
 
   return {
     data: paymentDetails,
     loading,
-    error
+    error,
+    refetch
   };
 };

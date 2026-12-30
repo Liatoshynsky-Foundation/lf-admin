@@ -7,7 +7,7 @@ import React, { useEffect, useState } from 'react';
 
 import { styles } from './EditablePageLayout.styles';
 import DiscardChangesModal from '~/shared/components/design-system/discard-changes-modal/DiscardChangesModal';
-import { EditBlockSkeleton } from '~/shared/components/edit-block-skeleton/EditBlockSkeleton';
+import { EmptyState } from '~/shared/components/empty-state';
 import { Header } from '~/shared/components/header/Header';
 import LanguageSwitcher from '~/shared/components/language-switcher/LanguageSwitcher';
 import { PageSectionsEditor } from '~/shared/components/page-sections/PageSectionsEditor';
@@ -26,6 +26,17 @@ interface EditablePageLayoutProps {
   backHref?: string;
   allowPageSections?: boolean;
 }
+
+const PAGE_LOADING = {
+  title: 'Завантаження сторінки',
+  description: 'Зачекайте, поки завершиться запит.'
+};
+
+const PAGE_ERROR = {
+  title: 'Помилка завантаження сторінки',
+  description: 'Не вдалося завантажити дані.',
+  retryLabel: 'Спробувати ще раз'
+};
 
 export const EditablePageLayout = ({
   pageSlug,
@@ -49,8 +60,14 @@ export const EditablePageLayout = ({
   const setIsSaving = useStore((s) => s.setIsSaving);
   const locale = useStore((s) => s.locale);
 
-  const { data, loading: queryLoading } = useGetPageQuery({
-    variables: { slug: pageSlug }
+  const {
+    data,
+    loading: queryLoading,
+    error: queryError,
+    refetch
+  } = useGetPageQuery({
+    variables: { slug: pageSlug },
+    notifyOnNetworkStatusChange: true
   });
 
   useEffect(() => {
@@ -108,15 +125,32 @@ export const EditablePageLayout = ({
     setIsSaving(isSaving);
   }, [isSaving, setIsSaving]);
 
-  const isLoading = !isMounted || queryLoading;
-  const renderLoadingContent = () => (
-    <Stack spacing={3} sx={{ width: '100%' }}>
-      <EditBlockSkeleton />
-      <EditBlockSkeleton />
-    </Stack>
+  const handleRetry = async () => {
+    await refetch();
+  };
+
+  const retryAction = {
+    label: PAGE_ERROR.retryLabel,
+    onClick: handleRetry
+  };
+
+  const renderErrorContent = () => (
+    <EmptyState title={PAGE_ERROR.title} description={PAGE_ERROR.description} action={retryAction} />
   );
 
-  const content = isLoading ? renderLoadingContent() : children;
+  const renderLoadingContent = () => <EmptyState title={PAGE_LOADING.title} description={PAGE_LOADING.description} />;
+
+  const isLoading = !isMounted || queryLoading;
+
+  let content : React.ReactNode;
+
+  if (isLoading) {
+    content = renderLoadingContent();
+  } else if (queryError) {
+    content = renderErrorContent();
+  } else {
+    content = children;
+  }
 
   const discardChangesModalDescription =
     'Усі незбережені зміни буде втрачено. Ви впевнені, що хочете перемкнути мову без збереження?';
@@ -193,7 +227,7 @@ export const EditablePageLayout = ({
         onLanguageChange={handleLocaleChange}
       />
       {content}
-      {!isLoading && allowPageSections && <PageSectionsEditor pageSlug={pageSlug} />}
+      {!isLoading && !queryError && allowPageSections && <PageSectionsEditor pageSlug={pageSlug} />}
       <DiscardChangesModal
         open={isDiscardChangesModalOpen}
         description={discardChangesModalDescription}

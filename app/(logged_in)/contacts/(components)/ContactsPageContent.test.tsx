@@ -58,24 +58,6 @@ jest.mock('~/ds-components/collapsible-block/CollapsibleBlock', () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <section>{children}</section>
 }));
-jest.mock('~/shared/components/empty-state', () => ({
-  __esModule: true,
-  EmptyState: ({
-    title,
-    description,
-    action
-  }: {
-    title: string;
-    description: string;
-    action?: { label: string; onClick: () => void };
-  }) => (
-    <div>
-      <h1>{title}</h1>
-      <p>{description}</p>
-      {action && <button onClick={action.onClick}>{action.label}</button>}
-    </div>
-  )
-}));
 jest.mock('./ContactsHeaderActions', () => ({
   __esModule: true,
   ContactsHeaderActions: ({ onSave, disabled }: { onSave: () => void; disabled: boolean }) => (

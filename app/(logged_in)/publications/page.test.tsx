@@ -1,8 +1,14 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor,within } from '@testing-library/react';
 import React from 'react';
 
 import Page from './page';
 import { PublicationsPageContent } from './PublicationsPageContent';
+import {
+  PUBLICATIONS_EMPTY_STATE_NO_RESULTS_TITLE,
+  PUBLICATIONS_ERROR_STATE_RETRY_LABEL,
+  PUBLICATIONS_ERROR_STATE_TITLE,
+  PUBLICATIONS_LOADING_STATE_TITLE
+} from '~/constants/publications';
 import type { FilesSortValue } from '~/constants/sort';
 import { EventStatus, MediaStatus, NewsStatus } from '~/types/graphql/generated/graphql';
 
@@ -314,14 +320,7 @@ jest.mock('~/shared/components/dropdown-menu/ActionMenu', () => ({
     ) : null
 }));
 
-jest.mock('~/shared/components/empty-state', () => ({
-  EmptyState: ({ title, description }: { title: string; description: string }) => (
-    <div data-testid="empty-state">
-      <span data-testid="empty-state-title">{title}</span>
-      <span data-testid="empty-state-description">{description}</span>
-    </div>
-  )
-}));
+const mockRefetch = jest.fn();
 
 jest.mock('~/shared/components/page-header/PageHeader', () => ({
   PageHeader: ({ title, activeTab, action }: { title: string; activeTab: string; action: React.ReactNode }) => (
@@ -455,7 +454,7 @@ describe('Publications page integration', () => {
 
     render(<PublicationsPageContent activeTab="news" />);
 
-    expect(screen.getByTestId('empty-state-title')).toBeInTheDocument();
+    expect(screen.getByText(PUBLICATIONS_LOADING_STATE_TITLE)).toBeInTheDocument();
   });
 
   it.each([
@@ -486,10 +485,7 @@ describe('Publications page integration', () => {
 
       mockUseAllNews.mockReturnValue({
         data: {
-          allNews: [
-            NEWS_ITEMS[1], 
-            NEWS_ITEMS[0] 
-          ]
+          allNews: [NEWS_ITEMS[1], NEWS_ITEMS[0]]
         },
         loading: false,
         error: undefined
@@ -532,7 +528,35 @@ describe('Publications page integration', () => {
 
     render(<PublicationsPageContent activeTab="news" />);
 
-    expect(screen.getByTestId('empty-state-title')).toBeInTheDocument();
+    expect(screen.getByText(PUBLICATIONS_ERROR_STATE_TITLE)).toBeInTheDocument();
+    expect(screen.getByText(PUBLICATIONS_ERROR_STATE_RETRY_LABEL)).toBeInTheDocument();
+  });
+
+  it('renders loading states when retry is clicked for specific active tabs', async () => {
+    mockUseAllNews.mockReturnValue({
+      data: undefined,
+      loading: false,
+      error: new Error('News loading failed'),
+      refetch: mockRefetch
+    });
+
+    mockRefetch.mockImplementation(async () => {
+      mockUseAllNews.mockReturnValue({ data: undefined, loading: true, error: undefined });
+    });
+
+    const { rerender } = render(<PublicationsPageContent activeTab="news" />);
+
+    expect(screen.getByText(PUBLICATIONS_ERROR_STATE_TITLE)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: PUBLICATIONS_ERROR_STATE_RETRY_LABEL }));
+
+    await waitFor(() => {
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(<PublicationsPageContent activeTab="news" />);
+
+    expect(screen.getByText(PUBLICATIONS_LOADING_STATE_TITLE)).toBeInTheDocument();
   });
 
   it('filters out publication items with unsupported or invalid statuses', () => {
@@ -704,8 +728,7 @@ describe('Publications page integration', () => {
 
     render(<PublicationsPageContent activeTab="all" />);
 
-    expect(screen.getByTestId('empty-state')).toBeInTheDocument();
-    expect(screen.getByTestId('empty-state-title')).toBeInTheDocument();
+    expect(screen.getByText(PUBLICATIONS_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
   });
 
   it('handles coverImage present but alt is null', () => {

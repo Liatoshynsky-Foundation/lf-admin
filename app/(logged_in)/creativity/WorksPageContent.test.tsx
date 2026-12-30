@@ -1,9 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
 
 import { useCreateWorkAction } from './(composition)/useCreateWorkAction';
 import { useWorksFiltering } from './useWorksFiltering';
 import { WorksPageContent } from './WorksPageContent';
+import {
+  WORKS_EMPTY_STATE_NO_RESULTS_TITLE,
+  WORKS_EMPTY_STATE_TITLE,
+  WORKS_ERROR_STATE_RETRY_LABEL,
+  WORKS_ERROR_STATE_TITLE,
+  WORKS_LOADING_STATE_TITLE} from '~/constants/creativity';
 import { usePaginatedWorks } from '~/shared/hooks/use-opuses/useOpuses';
 
 jest.mock('./useWorksFiltering', () => ({
@@ -29,10 +35,6 @@ jest.mock('~/shared/components/page-header/PageHeader', () => ({
 
 jest.mock('./WorksTable', () => ({
   WorksTable: () => <div data-testid="mock-works-table" />
-}));
-
-jest.mock('~/shared/components/empty-state', () => ({
-  EmptyState: ({ title }: { title: string }) => <div data-testid="mock-empty-state">{title}</div>
 }));
 
 jest.mock('@mui/material/ButtonBase/TouchRipple', () => {
@@ -96,6 +98,8 @@ jest.mock('~/shared/components/forms/opus-details-block/composition-modal/Compos
   __esModule: true,
   default: ({ open }: { open: boolean }) => (open ? <div data-testid="composition-modal" /> : null)
 }));
+
+const mockRefetch = jest.fn();
 
 const mockedUseWorksFiltering = jest.mocked(useWorksFiltering);
 const mockedUsePaginatedWorks = jest.mocked(usePaginatedWorks);
@@ -314,7 +318,7 @@ describe('WorksPageContent', () => {
 
     render(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
 
-    expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
+    expect(screen.getByText(WORKS_EMPTY_STATE_NO_RESULTS_TITLE)).toBeInTheDocument();
   });
 
   it('renders Loading and Error states', () => {
@@ -331,7 +335,7 @@ describe('WorksPageContent', () => {
     mockedUsePaginatedWorks.mockReturnValue(loadingResponse);
 
     const { rerender } = render(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
-    expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
+    expect(screen.getByText(WORKS_LOADING_STATE_TITLE)).toBeInTheDocument();
 
     const errorResponse = {
       items: [],
@@ -343,7 +347,8 @@ describe('WorksPageContent', () => {
 
     mockedUsePaginatedWorks.mockReturnValue(errorResponse);
     rerender(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
-    expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
+    expect(screen.getByText(WORKS_ERROR_STATE_TITLE)).toBeInTheDocument();
+    expect(screen.getByText(WORKS_ERROR_STATE_RETRY_LABEL)).toBeInTheDocument();
   });
 
   it('covers sort value branches passed through to useWorksFiltering', () => {
@@ -409,7 +414,7 @@ describe('WorksPageContent', () => {
 
     render(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
 
-    expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
+    expect(screen.getByText(WORKS_EMPTY_STATE_TITLE)).toBeInTheDocument();
   });
 
   it('covers fallback branch for empty/undefined search object', () => {
@@ -468,7 +473,43 @@ describe('WorksPageContent', () => {
 
     render(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
 
-    expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
+    expect(screen.getByText(WORKS_ERROR_STATE_TITLE)).toBeInTheDocument();
+    expect(screen.queryByText(WORKS_LOADING_STATE_TITLE)).not.toBeInTheDocument();
+  });
+
+  it('shows loading state when retry is clicked', async () => {
+    mockedUsePaginatedWorks.mockReturnValue({
+      items: [],
+      totalPages: 0,
+      totalItems: 0,
+      loading: false,
+      error: new Error('GraphQL Failure'),
+      refetch: mockRefetch
+    } as unknown as ReturnType<typeof usePaginatedWorks>);
+
+    mockRefetch.mockImplementation(async () => {
+      mockedUsePaginatedWorks.mockReturnValue({
+        items: [],
+        totalPages: 0,
+        totalItems: 0,
+        loading: true,
+        error: null
+      } as unknown as ReturnType<typeof usePaginatedWorks>);
+    });
+
+    const { rerender } = render(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
+
+    expect(screen.getByText(WORKS_ERROR_STATE_TITLE)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: WORKS_ERROR_STATE_RETRY_LABEL }));
+
+    await waitFor(() => {
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(<WorksPageContent activeTab={DEFAULT_ACTIVE_TAB} />);
+
+    expect(screen.getByText(WORKS_LOADING_STATE_TITLE)).toBeInTheDocument();
   });
 
   it('updates the current page when pagination triggers handlePageChange', () => {

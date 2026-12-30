@@ -64,7 +64,7 @@ const toFormItems = (items: FaqSaveItem[]): FaqFormItem[] =>
   items.map((item, index) => ({ ...item, key: item.id ?? `loaded-${index}` }));
 
 const FaqPageContent = () => {
-  const { items, loading } = useFaqItems();
+  const { items, loading, refetch } = useFaqItems();
   const { saveFaqItems } = useSaveFaqItems();
   const setGlobalSaving = useStore((state) => state.setIsSaving);
   const savingRef = useRef(false);
@@ -89,8 +89,17 @@ const FaqPageContent = () => {
     return <EmptyState title={FAQ_LOADING.title} description={FAQ_LOADING.description} dataTestId="faq-loading" />;
   }
 
+  const handleRetry = async () => {
+    await refetch();
+  };
+
+  const retryAction = {
+    label: FAQ_ERROR.retryLabel,
+    onClick: handleRetry
+  };
+
   if (!items) {
-    return <EmptyState title={FAQ_ERROR.title} description={FAQ_ERROR.description} dataTestId="faq-error" />;
+    return <EmptyState title={FAQ_ERROR.title} description={FAQ_ERROR.description} dataTestId="faq-error" action={retryAction} />;
   }
 
   const handleSave = async () => {

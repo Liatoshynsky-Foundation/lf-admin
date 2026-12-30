@@ -12,6 +12,7 @@ import {
   PUBLICATIONS_EMPTY_STATE_NO_RESULTS_TITLE,
   PUBLICATIONS_EMPTY_STATE_TITLE,
   PUBLICATIONS_ERROR_STATE_DESCRIPTION,
+  PUBLICATIONS_ERROR_STATE_RETRY_LABEL,
   PUBLICATIONS_ERROR_STATE_TITLE,
   PUBLICATIONS_EVENTS_EMPTY_STATE_DESCRIPTION,
   PUBLICATIONS_LOADING_STATE_DESCRIPTION,
@@ -420,17 +421,20 @@ export function PublicationsPageContent({ activeTab }: PublicationsPageContentPr
   const {
     data: newsData,
     loading: isNewsLoading,
-    error: newsError
+    error: newsError,
+    refetch: refetchNews
   } = useAllNews(requestFilters.news, { skip: !shouldFetchNews });
   const {
     data: eventsData,
     loading: isEventsLoading,
-    error: eventsError
+    error: eventsError,
+    refetch: refetchEvents
   } = useAllEvents(requestFilters.events, { skip: !shouldFetchEvents });
   const {
     data: mediaData,
     loading: isMediaLoading,
-    error: mediaError
+    error: mediaError,
+    refetch: refetchMedia
   } = useAllMediaMentions(requestFilters.media, { skip: !shouldFetchMedia });
 
   const newsItems = useMemo<PublicationCardItem[]>(() => {
@@ -524,8 +528,36 @@ export function PublicationsPageContent({ activeTab }: PublicationsPageContentPr
       );
     }
 
+    const handleRetry = async () => {
+      if (activeTab === 'news') {
+        await refetchNews();
+        return;
+      }
+
+      if (activeTab === 'events') {
+        await refetchEvents();
+        return;
+      }
+
+      if (activeTab === 'media') {
+        await refetchMedia();
+        return;
+      }
+
+      await Promise.all([
+        ...(shouldFetchNews ? [refetchNews()] : []),
+        ...(shouldFetchEvents ? [refetchEvents()] : []),
+        ...(shouldFetchMedia ? [refetchMedia()] : [])
+      ]);
+    };
+
+    const retryAction = {
+      label: PUBLICATIONS_ERROR_STATE_RETRY_LABEL,
+      onClick: handleRetry
+    };
+
     if (shouldShowErrorState) {
-      return <EmptyState title={PUBLICATIONS_ERROR_STATE_TITLE} description={PUBLICATIONS_ERROR_STATE_DESCRIPTION} />;
+      return <EmptyState title={PUBLICATIONS_ERROR_STATE_TITLE} description={PUBLICATIONS_ERROR_STATE_DESCRIPTION} action={retryAction} />;
     }
 
     if (visibleItems.length) {

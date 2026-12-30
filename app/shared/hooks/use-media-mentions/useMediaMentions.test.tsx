@@ -76,6 +76,7 @@ describe('useMediaMentions hooks', () => {
     expect(mockUseAllMediaMentionsQuery).toHaveBeenCalledWith({
       variables: { filters },
       fetchPolicy: 'network-only',
+      notifyOnNetworkStatusChange: true,
       skip: true
     });
   });
@@ -202,6 +203,7 @@ describe('useMediaMentions hooks', () => {
     expect(mockUseAllMediaMentionsQuery).toHaveBeenCalledWith({
       variables: { filters: undefined },
       fetchPolicy: 'network-only',
+      notifyOnNetworkStatusChange: true,
       skip: false
     });
 
@@ -236,6 +238,7 @@ describe('useMediaMentions hooks', () => {
     expect(mockUseAllMediaMentionsQuery).toHaveBeenCalledWith({
       variables: { filters: undefined },
       fetchPolicy: 'network-only',
+      notifyOnNetworkStatusChange: true,
       skip: undefined
     });
     renderHook(() => usePublishedMediaMentions());
