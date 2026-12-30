@@ -9,3 +9,15 @@ query GetPartnerItems {
     url
   }
 }
+
+mutation UpdatePartnerItems($items: [PartnerItemInput!]!) {
+  updatePartnerItems(items: $items) {
+    id
+    logo
+    alt {
+      uk
+      en
+    }
+    url
+  }
+}
